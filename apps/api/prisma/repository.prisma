@@ -22,6 +22,9 @@ model Repository {
   notificationDeliveries   NotificationDelivery[]
   securityAlerts           SecurityAlert[]
   securityAlertSyncStates  SecurityAlertSyncState[]
+  runnerAssignment         RunnerRepository?
+  packageInventory         PackageInventory?
+  packageUpdates           PackageUpdate[]
   syncRequest              RepositorySyncRequest?
   workItemSyncCursors      WorkItemSyncCursor[]
   workItemLabels           WorkItemLabel[]

@@ -422,7 +422,8 @@
       "authentication": "Autenticación",
       "general": "General",
       "mcp": "Acceso MCP",
-      "system": "Sistema"
+      "system": "Sistema",
+      "runners": "Runners de actualización"
     },
     "username": "Nombre de usuario",
     "usernameConflict": "Este nombre de usuario ya está en uso.",
@@ -750,7 +751,8 @@
       "SECRET_ALERT_RESOLVED": "Secret scanning alert resolved",
       "WORKFLOW_RUN_FAILED": "Workflow failed",
       "WORKFLOW_RUN_RECOVERED": "Workflow recovered after failure",
-      "WORKFLOW_RUN_SUCCEEDED": "Workflow succeeded"
+      "WORKFLOW_RUN_SUCCEEDED": "Workflow succeeded",
+      "PACKAGE_UPDATE_AVAILABLE": "Nueva versión de paquete disponible"
     },
     "historyView": {
       "attemptNumber": "Attempt {count}",
@@ -1054,5 +1056,72 @@
     "action": "Acción",
     "global": "Global",
     "toggle": "Mostrar u ocultar los atajos"
+  },
+  "packageUpdates": {
+    "title": "Actualizaciones de paquetes",
+    "description": "Nuevas versiones de los paquetes de tus repositorios. Las actualizaciones de seguridad aparecen primero.",
+    "search": "Buscar paquetes",
+    "loadError": "No se pudieron cargar las actualizaciones de paquetes.",
+    "summary": "Actualizaciones disponibles",
+    "available": "Disponibles",
+    "major": "Mayores",
+    "security": "Actualizaciones de seguridad",
+    "securityOnly": "Solo actualizaciones de seguridad",
+    "securityBadge": "Seguridad",
+    "securityHint": "Esta actualización corrige una vulnerabilidad abierta.",
+    "repositories": "Repositorios comprobados",
+    "empty": "No hay actualizaciones de paquetes que coincidan.",
+    "noInventoryTitle": "Aún no hay datos de paquetes",
+    "noInventoryDescription": "Ningún runner ha informado de paquetes para tus repositorios.",
+    "outdatedTitle": "Datos desactualizados",
+    "outdatedDescription": "La última comprobación tiene más de 48 horas: {repositories}.",
+    "clearRepository": "Mostrar todos los repositorios",
+    "columns": {
+      "currentVersion": "Versión actual",
+      "manager": "Gestor de paquetes",
+      "manifest": "Archivo",
+      "newVersion": "Versión nueva",
+      "package": "Paquete",
+      "repository": "Repositorio",
+      "found": "Detectado",
+      "updateType": "Tipo"
+    },
+    "types": {
+      "MAJOR": "Mayor",
+      "MINOR": "Menor",
+      "PATCH": "Parche"
+    }
+  },
+  "runners": {
+    "title": "Runners de actualización",
+    "description": "Los runners informan de los paquetes de los repositorios asignados. Cada uno usa su propio token y nunca recibe credenciales de proveedores.",
+    "create": "Añadir runner",
+    "createTitle": "Añadir runner",
+    "createDescription": "Elige un nombre y los repositorios a los que puede acceder este runner.",
+    "editTitle": "Editar runner",
+    "edit": "Editar",
+    "save": "Guardar",
+    "saveError": "No se pudo guardar el runner. Es posible que otro runner ya use uno de estos repositorios.",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej., n8n",
+    "repositories": "Repositorios",
+    "repositoriesHelp": "Cada repositorio puede pertenecer a un solo runner.",
+    "noRepositories": "Sin repositorios asignados",
+    "secretTitle": "Runner añadido",
+    "secretDescription": "Copia este token ahora. No se volverá a mostrar.",
+    "token": "Token del runner",
+    "copy": "Copiar token",
+    "done": "Listo",
+    "empty": "No hay runners.",
+    "loadError": "No se pudieron cargar los runners.",
+    "retry": "Reintentar",
+    "active": "Activo",
+    "revoked": "Revocado",
+    "lastSeen": "Último contacto {date}",
+    "neverSeen": "Aún sin contacto",
+    "createdAt": "Añadido {date}",
+    "revoke": "Revocar",
+    "revokeConfirm": "¿Revocar el runner «{name}»? Su token dejará de funcionar y sus repositorios volverán a estar disponibles.",
+    "revokeError": "No se pudo revocar el runner."
   }
 }

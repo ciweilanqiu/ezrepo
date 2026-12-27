@@ -411,7 +411,8 @@
       "authentication": "Authentication",
       "general": "General",
       "mcp": "MCP access",
-      "system": "System"
+      "system": "System",
+      "runners": "Update runners"
     },
     "username": "Username",
     "usernameConflict": "This username is already in use.",
@@ -745,7 +746,8 @@
       "SECRET_ALERT_RESOLVED": "Secret scanning alert resolved",
       "WORKFLOW_RUN_FAILED": "Workflow failed",
       "WORKFLOW_RUN_RECOVERED": "Workflow recovered after failure",
-      "WORKFLOW_RUN_SUCCEEDED": "Workflow succeeded"
+      "WORKFLOW_RUN_SUCCEEDED": "Workflow succeeded",
+      "PACKAGE_UPDATE_AVAILABLE": "New package version available"
     },
     "historyView": {
       "attemptNumber": "Attempt {count}",
@@ -1049,5 +1051,72 @@
     "action": "Action",
     "global": "Global",
     "toggle": "Toggle keyboard shortcuts"
+  },
+  "packageUpdates": {
+    "title": "Package updates",
+    "description": "New versions of the packages your repositories use. Security updates are listed first.",
+    "search": "Search packages",
+    "loadError": "The package updates could not be loaded.",
+    "summary": "Available updates",
+    "available": "Available",
+    "major": "Major",
+    "security": "Security updates",
+    "securityOnly": "Security updates only",
+    "securityBadge": "Security",
+    "securityHint": "This update fixes an open vulnerability.",
+    "repositories": "Repositories checked",
+    "empty": "No package updates match.",
+    "noInventoryTitle": "No package data yet",
+    "noInventoryDescription": "A runner has not reported packages for any of your repositories.",
+    "outdatedTitle": "Outdated data",
+    "outdatedDescription": "The last check is more than 48 hours old: {repositories}.",
+    "clearRepository": "Show all repositories",
+    "columns": {
+      "currentVersion": "Current version",
+      "manager": "Package manager",
+      "manifest": "File",
+      "newVersion": "New version",
+      "package": "Package",
+      "repository": "Repository",
+      "found": "Found",
+      "updateType": "Type"
+    },
+    "types": {
+      "MAJOR": "Major",
+      "MINOR": "Minor",
+      "PATCH": "Patch"
+    }
+  },
+  "runners": {
+    "title": "Update runners",
+    "description": "Runners report the packages of assigned repositories. Each one uses its own token and never receives provider credentials.",
+    "create": "Add runner",
+    "createTitle": "Add runner",
+    "createDescription": "Choose a name and the repositories this runner may access.",
+    "editTitle": "Edit runner",
+    "edit": "Edit",
+    "save": "Save",
+    "saveError": "The runner could not be saved. Another runner may already use one of these repositories.",
+    "name": "Name",
+    "namePlaceholder": "e.g. n8n",
+    "repositories": "Repositories",
+    "repositoriesHelp": "Each repository can belong to one runner.",
+    "noRepositories": "No repositories assigned",
+    "secretTitle": "Runner added",
+    "secretDescription": "Copy this token now. It will not be shown again.",
+    "token": "Runner token",
+    "copy": "Copy token",
+    "done": "Done",
+    "empty": "No runners exist.",
+    "loadError": "Runners could not be loaded.",
+    "retry": "Retry",
+    "active": "Active",
+    "revoked": "Revoked",
+    "lastSeen": "Last contact {date}",
+    "neverSeen": "No contact yet",
+    "createdAt": "Added {date}",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke the runner ‘{name}’? Its token stops working and its repositories become available again.",
+    "revokeError": "The runner could not be revoked."
   }
 }

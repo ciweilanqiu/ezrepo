@@ -5,6 +5,7 @@ import type {
   Issue,
   NotificationChannel,
   NotificationDelivery,
+  PackageUpdate,
   ProviderAccount,
   PullRequest,
   Repository,
@@ -52,6 +53,7 @@ export const apiEndpoints = {
   },
   repositories: '/repositories',
   repositorySyncJobs: '/jobs/repository-sync',
+  runners: '/runners',
   settings: { base: '/settings' },
   users: '/users',
   version: '/version/latest',
@@ -59,6 +61,7 @@ export const apiEndpoints = {
   issues: 'issues',
   pullRequests: 'pull-requests',
   securityAlerts: 'security-alerts',
+  packageUpdates: 'package-updates',
 } as const;
 
 /** Resource endpoints that use the shared Query Kit pagination contract. */
@@ -98,6 +101,7 @@ export interface Endpoints {
   issues: { create: never; dto: Issue; update: never };
   'pull-requests': { create: never; dto: PullRequest; update: never };
   'security-alerts': { create: never; dto: SecurityAlert; update: never };
+  'package-updates': { create: never; dto: PackageUpdate; update: never };
 }
 
 /** Name of a resource endpoint that uses the shared Query Kit pagination contract. */

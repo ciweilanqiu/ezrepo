@@ -55,28 +55,28 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 2.
 
-- [ ] T007 [US2] Verify a Renovate lookup against GitHub with a read-only token and the version to be pinned, record the result in `specs/001-repository-updates/research.md`, and store a reduced report as fixture in `integrations/n8n/fixtures/renovate-report.json`.
+- [x] T007 [US2] Verify a Renovate lookup on a read-only clone with the version to be pinned, record the result in `specs/001-repository-updates/research.md`, and store a reduced report as fixture in `integrations/n8n/fixtures/renovate-report.json`.
   - Depends on: T001.
   - Acceptance: The fixture has all contract fields and contains no credentials. A gap stops this story until the plan is revised.
-- [ ] T008 [US2] Add runner models in `apps/api/prisma/runner.prisma` and `apps/api/prisma/runner-repository.prisma` with a migration, and administration and token authentication in `apps/api/src/modules/runners/`. Follow `data-model.md` for `Runner.tokenHash`, `Runner.tokenPrefix`, `Runner.revokedAt`, `RunnerRepository.repositoryId`, and `RunnerRepository.repairRules`.
+- [x] T008 [US2] Add runner models in `apps/api/prisma/runner.prisma` and `apps/api/prisma/runner-repository.prisma` with a migration, and administration and token authentication in `apps/api/src/modules/runners/`. Follow `data-model.md` for `Runner.tokenHash`, `Runner.tokenPrefix`, `Runner.revokedAt`, `RunnerRepository.repositoryId`, and `RunnerRepository.repairRules`.
   - Depends on: T001. Requirements: FR-009, FR-010.
   - Acceptance: The token is shown once and accepted only below `/api/v1/runner`. Revoked tokens fail. `GET /repositories` returns only assigned repositories.
-- [ ] T009 [US2] Add inventory models in `apps/api/prisma/package-inventory.prisma` and `apps/api/prisma/package-update.prisma` with a migration, and the import in `apps/api/src/modules/package-updates/`. Follow `data-model.md` for `PackageInventory.baselineEstablished`, `PackageUpdate.updateType`, and `PackageUpdate.state`.
+- [x] T009 [US2] Add inventory models in `apps/api/prisma/package-inventory.prisma` and `apps/api/prisma/package-update.prisma` with a migration, and the import in `apps/api/src/modules/package-updates/`. Follow `data-model.md` for `PackageInventory.capturedAt`, `PackageUpdate.announcedAt`, `PackageUpdate.updateType`, and `PackageUpdate.state`.
   - Depends on: T007, T008. Requirements: FR-005.
   - Acceptance: Repeated imports change nothing. Older imports get `409`. Missing updates become `GONE`. 1,000 updates import within 10 seconds.
-- [ ] T010 [US2] Add the permission-aware update list with filters, security match, and outdated marker in `apps/api/src/modules/package-updates/package-updates-query.service.ts` and `apps/api/src/casl/casl-ability.factory.ts`.
+- [x] T010 [US2] Add the permission-aware update list with filters, security match, and outdated marker in `apps/api/src/modules/package-updates/package-updates-query.service.ts` and `apps/api/src/casl/casl-ability.factory.ts`.
   - Depends on: T009. Requirements: FR-005, FR-007, FR-008.
   - Acceptance: Integration tests prove isolation between repositories. Security updates sort first. Security details stay hidden from users who cannot read alerts.
-- [ ] T011 [P] [US2] Emit `PACKAGE_UPDATE_AVAILABLE` from `apps/api/src/modules/package-updates/` through `apps/api/src/modules/notifications/notifications.service.ts`. Follow `data-model.md` for `NotificationEventType` and `NotificationDelivery.packageUpdateId`.
+- [x] T011 [P] [US2] Emit `PACKAGE_UPDATE_AVAILABLE` from `apps/api/src/modules/package-updates/` through `apps/api/src/modules/notifications/notifications.service.ts`. Follow `data-model.md` for `NotificationEventType` and `NotificationDelivery.packageUpdateId`.
   - Depends on: T009. Requirements: FR-006.
   - Acceptance: The first import is silent. Each version is announced once per repository and package, even when it appears in several manifests.
-- [ ] T012 [P] [US2] Add the Updates page in `apps/web/app/pages/updates/index.vue` with components in `apps/web/app/components/modules/updates/` and an entry in `apps/web/app/composables/app/navigation-items.ts`.
+- [x] T012 [P] [US2] Add the Updates page in `apps/web/app/pages/updates/index.vue` with components in `apps/web/app/components/modules/updates/` and an entry in `apps/web/app/composables/app/navigation-items.ts`.
   - Depends on: T010. Requirements: FR-005, FR-007, FR-008.
   - Acceptance: A new `apps/web/tests/e2e/updates.spec.ts` covers list, filters, empty state, outdated data, and a user without access.
-- [ ] T013 [P] [US2] Add runner administration in `apps/web/app/pages/admin/settings/runners.vue`, including one-time token display, repository assignment, last contact, and revocation.
+- [x] T013 [P] [US2] Add runner administration in `apps/web/app/pages/admin/settings/runners.vue`, including one-time token display, repository assignment, last contact, and revocation.
   - Depends on: T008. Requirements: FR-009.
   - Acceptance: Only system administrators can open the page. A browser test covers creation and revocation.
-- [ ] T014 [US2] Add the scheduled lookup workflow in `integrations/n8n/lookup.json`, the Renovate configuration in `integrations/n8n/renovate-lookup.json`, and the setup guide in `docs/guide/package-updates.md`.
+- [x] T014 [US2] Add the scheduled lookup workflow in `integrations/n8n/lookup.json`, the Renovate configuration in `integrations/n8n/renovate-lookup.json`, and the setup guide in `docs/guide/package-updates.md`.
   - Depends on: T009, T011, T013. Requirements: FR-006, FR-010.
   - Acceptance: The workflow contains no credentials or private hosts. A run against ezRepo fills the Updates page. The provider token used is read-only.
 

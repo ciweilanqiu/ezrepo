@@ -499,6 +499,61 @@ export interface SecurityAlert {
   vulnerableRange: string | null;
 }
 
+export type PackageUpdateType = 'MAJOR' | 'MINOR' | 'PATCH';
+
+export interface PackageUpdate {
+  createdAt: ApiTimestamp;
+  currentVersion: string;
+  fixesSecurityAlert: boolean | null;
+  id: string;
+  manager: string;
+  manifest: string;
+  newVersion: string;
+  packageName: string;
+  repositoryId: string;
+  repositoryName: string;
+  repositoryOwner: string;
+  updateType: PackageUpdateType;
+}
+
+/** External runner that reports packages for its assigned repositories. */
+export interface Runner {
+  createdAt: ApiTimestamp;
+  id: string;
+  lastSeenAt: ApiTimestamp | null;
+  name: string;
+  repositories: Array<{ id: string; name: string; owner: string; repairRules: string[] }>;
+  revokedAt: ApiTimestamp | null;
+  tokenPrefix: string;
+}
+
+/** One-time creation response that contains the runner token. */
+export interface CreatedRunner extends Runner {
+  token: string;
+}
+
+/** Editable runner settings. */
+export interface RunnerInput {
+  name: string;
+  repositoryIds: string[];
+}
+
+export interface PackageInventoryStatus {
+  capturedAt: ApiTimestamp;
+  outdated: boolean;
+  repositoryId: string;
+  repositoryName: string;
+  repositoryOwner: string;
+}
+
+export interface PackageUpdateOverview {
+  available: number;
+  inventories: PackageInventoryStatus[];
+  major: number;
+  managers: string[];
+  security: number | null;
+}
+
 export interface SecurityAlertSummary {
   open: Record<SecurityAlertKind, number>;
   severity: Record<SecurityAlertSeverity, number>;
@@ -574,7 +629,8 @@ export type NotificationEventType =
   | 'CODE_ALERT_OPENED'
   | 'CODE_ALERT_RESOLVED'
   | 'SECRET_ALERT_OPENED'
-  | 'SECRET_ALERT_RESOLVED';
+  | 'SECRET_ALERT_RESOLVED'
+  | 'PACKAGE_UPDATE_AVAILABLE';
 
 export interface NotificationEventSubscription {
   eventType: NotificationEventType;
@@ -674,7 +730,7 @@ export interface NotificationDelivery {
   repositoryOwner: string | null;
   requestedByUsername: string | null;
   status: NotificationDeliveryStatus;
-  subjectKind: 'WORKFLOW_RUN' | 'PULL_REQUEST' | 'ISSUE' | 'SECURITY_ALERT' | null;
+  subjectKind: 'WORKFLOW_RUN' | 'PULL_REQUEST' | 'ISSUE' | 'SECURITY_ALERT' | 'PACKAGE_UPDATE' | null;
   subjectTitle: string | null;
   subjectUrl: string | null;
   updatedAt: ApiTimestamp;
