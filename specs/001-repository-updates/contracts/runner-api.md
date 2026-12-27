@@ -42,8 +42,15 @@ The runner reduces the Renovate report to these fields. `repairRules` lists the 
   "leaseExpiresAt": "2026-12-27T01:10:00Z",
   "kind": "APPLY",
   "repositoryId": "4d0f4b52-6a0e-4a53-9f55-1d5a4b1f0a11",
+  "branchName": "ezrepo/8c0f7f2e-3f0b-4a57-8a6e-0e8f0c5f2b11",
   "items": [
-    { "packageName": "nuxt", "fromVersion": "4.6.3", "toVersion": "4.6.4", "engineBranch": "renovate/nuxt-4.x" }
+    {
+      "manager": "npm",
+      "manifest": "apps/web/package.json",
+      "packageName": "nuxt",
+      "fromVersion": "4.6.3",
+      "toVersion": "4.6.4"
+    }
   ],
   "pullRequestNumber": null,
   "expectedHeadSha": null,
@@ -54,7 +61,7 @@ The runner reduces the Renovate report to these fields. `repairRules` lists the 
 
 | Kind        | Runner action                                                                                      | Required fields                                            |
 | ----------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `APPLY`     | Create or find the pull request for exactly these items                                            | `items`                                                    |
+| `APPLY`     | Create or find the pull request of `branchName` with exactly these items                           | `branchName`, `items`                                      |
 | `REPAIR`    | Run the named rule on the pull request branch                                                      | `pullRequestNumber`, `expectedHeadSha`, `repairRule`       |
 | `AI_REPAIR` | Start one session in the linked project                                                            | `pullRequestNumber`, `expectedHeadSha`, `timeLimitSeconds` |
 | `MERGE`     | Merge only if the head commit still matches and the provider reports all required checks as passed | `pullRequestNumber`, `expectedHeadSha`                     |
@@ -71,12 +78,12 @@ The runner reduces the Renovate report to these fields. `repairRules` lists the 
 }
 ```
 
-`outcome` is `SUCCEEDED`, `NO_CHANGE`, or `FAILED`. Allowed error codes are `VERSION_MISMATCH`, `HEAD_CHANGED`, `CHECKS_NOT_PASSED`, `RULE_FAILED`, `TIME_LIMIT`, `NOT_ALLOWED`, and `INTERNAL`. Free-form logs are not accepted, so that credentials cannot end up in ezRepo.
+`outcome` is `SUCCEEDED`, `NO_CHANGE`, or `FAILED`. Allowed error codes are `VERSION_MISMATCH`, `HEAD_CHANGED`, `CHECKS_NOT_PASSED`, `RULE_FAILED`, `TIME_LIMIT`, `NOT_ALLOWED`, and `INTERNAL`. `FAILED` always needs an error code. A successful `APPLY` needs `pullRequestNumber` and `headSha`, a successful repair needs a new `headSha`. Free-form logs are not accepted, so that credentials cannot end up in ezRepo.
 
 ## Rules
 
 - A lease lasts 10 minutes and is extended by heartbeats. An expired job becomes available again.
-- A wrong or expired `leaseId` gets `409`. Repeating the same result gets `204` without effect.
+- A wrong or expired `leaseId` and a cancelled job get `409`. A job of another runner gets `404`. Repeating the same result gets `204` without effect.
 - Before every action, the runner checks the repository against its own allowlist and answers `NOT_ALLOWED` on a mismatch.
 - Jobs never contain commands, URLs to call, or credentials.
 - A `MERGE` result does not complete a request. ezRepo waits until its own read-only sync sees the merge.

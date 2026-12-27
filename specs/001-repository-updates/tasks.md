@@ -88,36 +88,37 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 3.
 
-- [ ] T015 [US3] Verify that n8n can start the pinned Renovate for one approved update through `checkedBranches`, and record the result in `specs/001-repository-updates/research.md`.
+- [x] T015 [US3] Verify that the pinned Renovate can apply exactly one approved update, and record the result in `specs/001-repository-updates/research.md`.
   - Depends on: T014.
   - Acceptance: Exactly one pull request appears in a test repository, and no dashboard issue is needed. A gap stops this story until the plan is revised.
-- [ ] T016 [US3] Add `headSha` to `apps/api/prisma/pull-request.prisma` with a migration and fill it in `apps/api/src/modules/providers/github/github-actions.adapter.ts` and `apps/api/src/modules/providers/work-item-sync.service.ts`. Follow `data-model.md` for `PullRequest.headSha`.
+- [x] T016 [US3] Add `headSha` to `apps/api/prisma/pull-request.prisma` with a migration and fill it in `apps/api/src/modules/providers/github/github-actions.adapter.ts` and `apps/api/src/modules/providers/work-item-sync.service.ts`. Follow `data-model.md` for `PullRequest.headSha`.
   - Depends on: T001. Requirements: FR-014.
   - Acceptance: The workflow status refers only to runs of the current head commit. Other providers keep working with an empty value.
-- [ ] T017 [US3] Add the request models in `apps/api/prisma/update-request.prisma`, `apps/api/prisma/update-request-item.prisma`, `apps/api/prisma/update-decision.prisma`, and `apps/api/prisma/update-job.prisma` with a migration, and the state machine in `apps/api/src/modules/update-requests/update-request-state.ts`. Follow `data-model.md` for `UpdateRequest.state`, `UpdateRequest.aiAttempted`, `UpdateRequestItem.toVersion`, `UpdateDecision.kind`, `UpdateJob.kind`, and `UpdateJob.status`.
+- [x] T017 [US3] Add the request models in `apps/api/prisma/update-request.prisma`, `apps/api/prisma/update-request-item.prisma`, `apps/api/prisma/update-decision.prisma`, and `apps/api/prisma/update-job.prisma` with a migration, and the state machine in `apps/api/src/modules/update-requests/update-request-state.ts`. Follow `data-model.md` for `UpdateRequest.state`, `UpdateRequest.aiAttempted`, `UpdateRequestItem.toVersion`, `UpdateDecision.kind`, `UpdateJob.kind`, and `UpdateJob.status`.
   - Depends on: T009. Requirements: FR-013, FR-017.
   - Acceptance: Table tests cover every allowed and forbidden transition. The database permits one active request per package update.
-- [ ] T018 [US3] Add approval, cancellation, merge confirmation, and history in `apps/api/src/modules/update-requests/` with opt-in from `apps/api/prisma/repository.prisma`. Follow `data-model.md` for `Repository.updatesEnabled`.
+- [x] T018 [US3] Add approval, cancellation, merge confirmation, and history in `apps/api/src/modules/update-requests/` with opt-in from `apps/api/prisma/repository.prisma`. Follow `data-model.md` for `Repository.updatesEnabled`.
   - Depends on: T017. Requirements: FR-011, FR-012, FR-013, FR-016, FR-017.
   - Acceptance: Integration tests cover viewers, managers of other repositories, double approval, bundles, single major updates, missing checks, and lost access.
-- [ ] T019 [US3] Add claim, heartbeat, and result routes in `apps/api/src/modules/runners/runner-jobs.controller.ts` with durable leases. Follow `data-model.md` for `UpdateJob.leaseExpiresAt`.
+- [x] T019 [US3] Add claim, heartbeat, and result routes in `apps/api/src/modules/runners/runner-jobs.controller.ts` with durable leases. Follow `data-model.md` for `UpdateJob.leaseExpiresAt`.
   - Depends on: T008, T017. Requirements: FR-010, FR-017.
   - Acceptance: Two parallel claims never return the same job. Expired leases return. Repeated results change nothing. Unknown fields and free-form logs are rejected.
-- [ ] T020 [US3] Advance requests from synchronized checks in `apps/api/src/modules/update-requests/update-request-progress.service.ts`, including targeted synchronization in `apps/api/src/modules/providers/sync-queue.service.ts`.
+- [x] T020 [US3] Advance requests from synchronized checks in `apps/api/src/modules/update-requests/update-request-progress.service.ts`, including targeted synchronization in `apps/api/src/modules/providers/sync-queue.service.ts`.
   - Depends on: T016, T018, T019. Requirements: FR-014, FR-015.
   - Acceptance: Tests cover merge policy, repair order, changed head commits, pending and missing checks, and manual merge or closure.
-- [ ] T021 [P] [US3] Emit `UPDATE_ACTION_REQUIRED` and `UPDATE_COMPLETED` through `apps/api/src/modules/notifications/notifications.service.ts`. Follow `data-model.md` for `NotificationDelivery.updateRequestId`.
+- [x] T021 [P] [US3] Emit `UPDATE_ACTION_REQUIRED` and `UPDATE_COMPLETED` through `apps/api/src/modules/notifications/notifications.service.ts`. Follow `data-model.md` for `NotificationDelivery.updateRequestId`.
   - Depends on: T020. Requirements: FR-018.
   - Acceptance: Each event is sent once and links to the update in ezRepo.
-- [ ] T022 [P] [US3] Add approval, bundle selection, confirmation, and history in `apps/web/app/pages/updates/[id].vue` and `apps/web/app/components/modules/updates/`, and opt-in in `apps/web/app/components/modules/repositories/details/`.
+- [x] T022 [P] [US3] Add approval, bundle selection, confirmation, and history in `apps/web/app/pages/updates/[id].vue` and `apps/web/app/components/modules/updates/`, and opt-in in `apps/web/app/components/modules/repositories/details/`.
   - Depends on: T020. Requirements: FR-011, FR-012, FR-016, FR-017.
   - Acceptance: Browser tests cover approval, major confirmation, offline runner, unavailable approval, and a viewer.
-- [ ] T023 [US3] Add the update workflow in `integrations/n8n/apply.json` with allowlist, version comparison, merge guard, and the repair rules `regenerate-lockfile`, `format`, and `add-changeset`. Document the setup and the security boundary in `docs/guide/package-updates.md`.
+- [x] T023 [US3] Add the update workflow in `integrations/n8n/apply.json` with allowlist, version comparison, merge guard, and the repair rules `regenerate-lockfile`, `format`, and `add-changeset`. Document the setup and the security boundary in `docs/guide/package-updates.md`.
   - Depends on: T015, T019. Requirements: FR-009, FR-014, FR-015.
   - Acceptance: A changed head commit is not merged. A repository outside the allowlist is refused. Restarting during `APPLY` creates no second pull request.
 - [ ] T024 [US3] Enable updates for ezRepo as pilot and turn off Dependabot version updates in `.github/dependabot.yml`.
   - Depends on: T021, T022, T023.
   - Acceptance: Security updates stay enabled. One patch update completes, and one major update waits for confirmation. Open Dependabot pull requests are listed for the maintainer and not closed automatically.
+  - Status: Dependabot is configured. The task stays open until the maintainer has set up the runner and the pilot updates have completed.
 
 **Checkpoint**: US3 is releasable. Run Scenario 3.
 
