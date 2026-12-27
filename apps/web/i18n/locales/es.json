@@ -636,7 +636,8 @@
       "DISCORD": "Discord",
       "EMAIL": "Email",
       "GOTIFY": "Gotify",
-      "NTFY": "ntfy"
+      "NTFY": "ntfy",
+      "TELEGRAM": "Telegram"
     },
     "channels": {
       "add": "Add channel",
@@ -675,7 +676,9 @@
       "target": "Target",
       "type": "Type",
       "updatedAt": "Updated",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "deliveryMode": "Entrega",
+      "digest": "Resumen"
     },
     "deliveryKinds": {
       "EVENT": "Event",
@@ -709,7 +712,27 @@
       "username": "Username",
       "webhookUrl": "Webhook URL",
       "workflowPattern": "Workflow pattern",
-      "workflowPatterns": "Workflow patterns"
+      "workflowPatterns": "Workflow patterns",
+      "botToken": "Token del bot",
+      "botTokenHelp": "Crea un bot con {'@'}BotFather en Telegram para obtener un token.",
+      "chatId": "ID del chat",
+      "chatIdHelp": "ID numérico de un chat con el bot o el {'@'}nombre de un canal público.",
+      "deliveryMode": "Entrega",
+      "deliveryModeHelp": "Los resúmenes se envían a la hora en punto o a diario a las 8:00, hora del servidor.",
+      "urgentSeverity": "Enviar de inmediato desde la gravedad",
+      "urgentSeverityHelp": "Las alertas de seguridad de esta gravedad o superior no esperan al resumen. Los secretos expuestos sin gravedad cuentan como alta."
+    },
+    "deliveryModes": {
+      "DAILY": "Resumen diario",
+      "HOURLY": "Resumen cada hora",
+      "IMMEDIATE": "Inmediata"
+    },
+    "urgentSeverities": {
+      "CRITICAL": "Crítica",
+      "HIGH": "Alta o superior",
+      "LOW": "Baja o superior",
+      "MEDIUM": "Media o superior",
+      "NONE": "Nunca"
     },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",

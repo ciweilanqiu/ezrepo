@@ -636,7 +636,8 @@
       "DISCORD": "Discord",
       "EMAIL": "Email",
       "GOTIFY": "Gotify",
-      "NTFY": "ntfy"
+      "NTFY": "ntfy",
+      "TELEGRAM": "Telegram"
     },
     "channels": {
       "add": "Add channel",
@@ -675,7 +676,9 @@
       "target": "Target",
       "type": "Type",
       "updatedAt": "Updated",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "deliveryMode": "Dostarczanie",
+      "digest": "Podsumowanie"
     },
     "deliveryKinds": {
       "EVENT": "Event",
@@ -709,7 +712,27 @@
       "username": "Username",
       "webhookUrl": "Webhook URL",
       "workflowPattern": "Workflow pattern",
-      "workflowPatterns": "Workflow patterns"
+      "workflowPatterns": "Workflow patterns",
+      "botToken": "Token bota",
+      "botTokenHelp": "Utwórz bota za pomocą {'@'}BotFather w Telegramie, aby otrzymać token.",
+      "chatId": "ID czatu",
+      "chatIdHelp": "Numeryczne ID czatu z botem lub {'@'}nazwa publicznego kanału.",
+      "deliveryMode": "Dostarczanie",
+      "deliveryModeHelp": "Podsumowania są wysyłane o pełnej godzinie lub codziennie o 8:00 czasu serwera.",
+      "urgentSeverity": "Wysyłaj natychmiast od poziomu",
+      "urgentSeverityHelp": "Alerty bezpieczeństwa od tego poziomu nie czekają na podsumowanie. Ujawnione sekrety bez poziomu są traktowane jako wysokie."
+    },
+    "deliveryModes": {
+      "DAILY": "Podsumowanie codzienne",
+      "HOURLY": "Podsumowanie co godzinę",
+      "IMMEDIATE": "Natychmiast"
+    },
+    "urgentSeverities": {
+      "CRITICAL": "Krytyczny",
+      "HIGH": "Wysoki lub wyższy",
+      "LOW": "Niski lub wyższy",
+      "MEDIUM": "Średni lub wyższy",
+      "NONE": "Nigdy"
     },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
