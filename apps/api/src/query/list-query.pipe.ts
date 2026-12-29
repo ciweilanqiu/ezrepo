@@ -1,6 +1,8 @@
 import { type ArgumentMetadata, BadRequestException } from '@nestjs/common';
 import { QueryTransformPipe } from '@querry-kit/nest';
 
+import { type GroupFields, relationEnumWhere } from '../grouping/group-fields.js';
+
 const combinators = new Set(['AND', 'NOT', 'OR']);
 const relationFilters = new Set(['every', 'is', 'isNot', 'none', 'some']);
 const operators = new Set([
@@ -49,10 +51,14 @@ export class ListQueryPipe extends QueryTransformPipe {
    * Initialize ListQueryPipe with the fields of one list.
    *
    * @param fields - Supported fields. Fields of relations are written as a path, for example `author.username`.
+   * @param groupFields - Grouping fields of the list. Conditions may also use their names to select one group.
    */
-  constructor(fields: readonly string[]) {
+  constructor(
+    fields: readonly string[],
+    private readonly groupFields: GroupFields = {},
+  ) {
     super({ preserveJsonWhereTypes: true });
-    this.fields = new Set(['id', ...fields]);
+    this.fields = new Set(['id', ...fields, ...Object.keys(groupFields)]);
   }
 
   /**
@@ -72,10 +78,24 @@ export class ListQueryPipe extends QueryTransformPipe {
     if (query.where !== undefined) {
       const condition = this.parseCondition(query.where);
       this.checkCondition(condition, '');
-      query.where = condition;
+      query.where = this.translateGroups(condition as Record<string, unknown>);
     }
-    if (query.orderBy !== undefined) this.checkOrder(query.orderBy, '');
+    if (query.orderBy !== undefined) {
+      this.checkOrder(query.orderBy, '');
+      query.orderBy = this.stabilizeOrder(query.orderBy);
+    }
     return query;
+  }
+
+  /**
+   * Add the identifier as last sort field, so that pages of rows with equal values never repeat or skip a row.
+   *
+   * @param order - Checked sort order.
+   * @returns The sort order with a unique last field.
+   */
+  protected stabilizeOrder(order: unknown): unknown {
+    const orders = (Array.isArray(order) ? order : [order]) as Record<string, unknown>[];
+    return orders.some((entry) => Object.hasOwn(entry, 'id')) ? orders : [...orders, { id: 'asc' }];
   }
 
   /**
@@ -117,6 +137,29 @@ export class ListQueryPipe extends QueryTransformPipe {
       target[path.at(-1)!] = this.expand(nested);
     }
     return result;
+  }
+
+  /**
+   * Replace the names of enums behind a relation with a condition on that relation.
+   *
+   * @param condition - Checked condition.
+   * @returns A condition that Prisma accepts.
+   * @throws BadRequestException - The condition names an unknown value of the enum.
+   */
+  private translateGroups(condition: Record<string, unknown>): Record<string, unknown> {
+    const translated: Record<string, unknown>[] = [];
+    const result: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(condition)) {
+      const field = Object.hasOwn(this.groupFields, key) ? this.groupFields[key] : undefined;
+      if (field?.kind === 'relationEnum')
+        translated.push(relationEnumWhere(field, isRecord(value) ? value.equals : value));
+      else if (combinators.has(key))
+        result[key] = Array.isArray(value)
+          ? value.map((entry: Record<string, unknown>) => this.translateGroups(entry))
+          : this.translateGroups(value as Record<string, unknown>);
+      else result[key] = value;
+    }
+    return translated.length > 0 ? { AND: [result, ...translated] } : result;
   }
 
   /**
@@ -169,7 +212,7 @@ export class ListQueryPipe extends QueryTransformPipe {
    * @returns No return value.
    * @throws BadRequestException - The sort order uses an unsupported field.
    */
-  private checkOrder(order: unknown, prefix: string): void {
+  protected checkOrder(order: unknown, prefix: string): void {
     for (const entry of Array.isArray(order) ? order : [order]) {
       if (!isRecord(entry)) throw new BadRequestException('Invalid sort order.');
       for (const [key, value] of Object.entries(entry)) {
@@ -189,5 +232,25 @@ export class ListQueryPipe extends QueryTransformPipe {
    */
   private isRelation(path: string): boolean {
     return [...this.fields].some((field) => field.startsWith(`${path}.`));
+  }
+}
+
+/** Parses the options of a grouping request. It accepts the conditions of the list and leaves its own order unchecked. */
+export class GroupQueryPipe extends ListQueryPipe {
+  /**
+   * Leave the order to the grouping query, which only knows the grouping field and the count.
+   *
+   * @returns No return value.
+   */
+  protected override checkOrder(): void {}
+
+  /**
+   * Keep the order of the groups. Groups have no identifier.
+   *
+   * @param order - Order of the request.
+   * @returns The unchanged order.
+   */
+  protected override stabilizeOrder(order: unknown): unknown {
+    return order;
   }
 }
