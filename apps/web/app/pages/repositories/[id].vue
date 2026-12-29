@@ -49,10 +49,14 @@
         :repository="repository"
         @updated="handleRepositoryUpdated"
       />
-      <ModulesRepositoriesDetailsSyncStatusCard :repository="repository" />
+      <ModulesRepositoriesDetailsSyncStatusCard data-guide="repository-sync" :repository="repository" />
 
       <div class="grid gap-6 xl:grid-cols-3">
-        <ModulesRepositoriesDetailsActivitySection kind="workflowRuns" :repository-id="repository.id" />
+        <ModulesRepositoriesDetailsActivitySection
+          data-guide="repository-activity"
+          kind="workflowRuns"
+          :repository-id="repository.id"
+        />
         <ModulesRepositoriesDetailsActivitySection kind="issues" :repository-id="repository.id" />
         <ModulesRepositoriesDetailsActivitySection kind="pullRequests" :repository-id="repository.id" />
         <ModulesRepositoriesDetailsActivitySection
@@ -68,17 +72,23 @@
           <p class="text-sm text-muted">{{ $t('repositoryDetails.generalDescription') }}</p>
         </div>
         <ModulesRepositoriesDetailsWebhookCard
+          data-guide="repository-webhook"
           :configuration="webhookConfiguration"
           :load-error="webhookConfigurationError"
           :loading="webhookConfigurationLoading"
           :repository-id="repository.id"
-          @updated="webhookConfiguration = $event"
+          :repository-url="repository.url"
+          @updated="handleWebhookUpdated"
         />
-        <ModulesRepositoriesDetailsUpdatesCard :repository="repository" @updated="handleRepositoryUpdated" />
+        <ModulesRepositoriesDetailsUpdatesCard
+          data-guide="repository-updates"
+          :repository="repository"
+          @updated="handleRepositoryUpdated"
+        />
         <ModulesRepositoriesDetailsAutomationCard :repository="repository" @updated="handleRepositoryUpdated" />
         <div class="grid gap-6 lg:grid-cols-2">
           <ModulesRepositoriesDetailsWorkflowFiltersCard :repository-id="repository.id" />
-          <ModulesRepositoriesDetailsMembersCard :repository-id="repository.id" />
+          <ModulesRepositoriesDetailsMembersCard data-guide="repository-members" :repository-id="repository.id" />
         </div>
       </section>
     </div>
@@ -90,6 +100,7 @@ import axios from 'axios';
 import { computed, ref, watch } from 'vue';
 
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { useGuidePlayer } from '~/composables/app/guides';
 import { usePageErrors } from '~/composables/app/page-errors';
 import { useAuthStore } from '~/store/auth';
 import type { Repository, RepositoryDetail, RepositoryWebhookConfiguration } from '~/types/api/resources';
@@ -101,6 +112,7 @@ const { t } = useI18n();
 const api = useEzRepoApi();
 const auth = useAuthStore();
 const toast = useToast();
+const { checkProgress } = useGuidePlayer();
 const repositoryId = computed(() => String(route.params.id));
 const repository = ref<RepositoryDetail>();
 const loading = ref(true);
@@ -159,6 +171,12 @@ async function loadWebhookConfiguration(id: string): Promise<void> {
 /** Retain detail-only synchronization metadata after a repository settings update. */
 function handleRepositoryUpdated(updatedRepository: Repository): void {
   if (repository.value) repository.value = { ...repository.value, ...updatedRepository };
+}
+
+/** Show the new webhook state, and let a guide continue that waits for it. */
+function handleWebhookUpdated(configuration: RepositoryWebhookConfiguration): void {
+  webhookConfiguration.value = configuration;
+  void checkProgress();
 }
 
 /** Refresh provider-owned repository identity without discarding page status data. */

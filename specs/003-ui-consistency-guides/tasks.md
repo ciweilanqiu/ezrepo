@@ -149,31 +149,31 @@ No common blocking tasks. The foundations of a story are its first tasks.
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 5.
 
-- [ ] T029 [US5] Build spotlight and bubble in `apps/web/app/components/modules/guides/{spotlight,step-popover}.vue`, and prove them on a page and inside the dialog for adding a repository.
+- [x] T029 [US5] Build spotlight and bubble in `apps/web/app/components/modules/guides/{spotlight,step-popover}.vue`, and prove them on a page and inside the dialog for adding a repository.
   - Depends on: T001. Requirements: FR-022, FR-026.
   - Acceptance: Browser tests cover a usable target inside a dialog, Tab, Escape, the returned focus, a target outside the view, a missing target with both fallbacks, reduced motion, and the sheet at 360 pixels. Screenshots in light and dark mode are reviewed. If the dialog case fails, `research.md` R10 is updated before T032.
-- [ ] T030 [P] [US5] Store guide states and the automatic start in `apps/api/src/modules/guides/`, `apps/api/prisma/user-guide-state.prisma`, `apps/api/prisma/user-guide-status.prisma`, and `apps/api/prisma/user.prisma` with a migration. Follow `data-model.md` for `User.guidesAutoStart`, `UserGuideState.userId`, `UserGuideState.guideKey`, `UserGuideState.version`, and `UserGuideState.status`.
+- [x] T030 [P] [US5] Store guide states and the automatic start in `apps/api/src/modules/guides/`, `apps/api/prisma/user-guide-state.prisma`, `apps/api/prisma/user-guide-status.prisma`, and `apps/api/prisma/user.prisma` with a migration. Follow `data-model.md` for `User.guidesAutoStart`, `UserGuideState.userId`, `UserGuideState.guideKey`, `UserGuideState.version`, and `UserGuideState.status`.
   - Depends on: T001. Requirements: FR-021, FR-022, FR-025.
   - Acceptance: Tests cover all status transitions, repeated and parallel requests, a lower version, unknown keys, keys of another role, states of another user, refused access tokens, and the deletion with the user.
-- [ ] T031 [P] [US5] Calculate the setup progress in `apps/api/src/modules/guides/setup-progress.service.ts`. Follow `data-model.md` for `SetupProgress.providerAccount`, `SetupProgress.repository`, `SetupProgress.webhookConfigured`, `SetupProgress.webhookReceived`, and `SetupProgress.targetRepositoryId`.
+- [x] T031 [P] [US5] Calculate the setup progress in `apps/api/src/modules/guides/setup-progress.service.ts`. Follow `data-model.md` for `SetupProgress.providerAccount`, `SetupProgress.repository`, `SetupProgress.webhookConfigured`, `SetupProgress.webhookReceived`, and `SetupProgress.targetRepositoryId`.
   - Depends on: T001. Requirements: FR-019, FR-025.
   - Acceptance: Tests cover each step, several repositories, a disabled account and repository, and an existing installation. Other roles get 403. The response contains no secret.
-- [ ] T032 [US5] Run guides in `apps/web/app/composables/app/guides.ts`, and move the access rules of navigation, middleware, and guides to `apps/web/app/util/access.ts`.
+- [x] T032 [US5] Run guides in `apps/web/app/composables/app/guides.ts`, and move the access rules of navigation, middleware, and guides to `apps/web/app/util/access.ts`.
   - Depends on: T029, T030. Requirements: FR-021, FR-022, FR-025.
   - Acceptance: Tests cover the first and second visit, only one guide at a time, an open dialog, an unsaved form, leaving the page, a failed request for states, and the turned-off automatic start. Navigation and middleware behave as before. The common browser test fixture turns automatic guides off.
-- [ ] T033 [US5] Add the help window in `apps/web/app/components/modules/guides/help-dialog.vue`, open it from `apps/web/app/components/layout/user-menu.vue` and the search, and define the guide for the dashboard in `apps/web/app/guides/`.
+- [x] T033 [US5] Add the help window in `apps/web/app/components/modules/guides/help-dialog.vue`, open it from `apps/web/app/components/layout/user-menu.vue` and the search, and define the guide for the dashboard in `apps/web/app/guides/`.
   - Depends on: T024, T027, T032. Requirements: FR-020, FR-022, FR-023, FR-025.
   - Acceptance: Tests for each role compare the listed guides with the pages that the role can open. Selecting a skipped guide opens its page and plays it. A guide without a needed entry says why it is unavailable. "Show all guides again" works.
-- [ ] T034 [US5] Define the setup guide in `apps/web/app/guides/setup.ts`, mark its targets in `apps/web/app/components/modules/{providers,repositories}/`, and add its card to `apps/web/app/pages/admin/settings/system.vue`.
+- [x] T034 [US5] Define the setup guide in `apps/web/app/guides/setup.ts`, mark its targets in `apps/web/app/components/modules/{providers,repositories}/`, and add its card to `apps/web/app/pages/admin/settings/system.vue`.
   - Depends on: T031, T033. Requirements: FR-019, FR-022, FR-024, FR-027.
   - Acceptance: A browser test runs all steps with a simulated provider and delivery. Further tests skip and continue at each step, continue without a webhook, wait longer than 60 seconds, and check that no provider write and no automatic submit happens. The card shows the progress and is visible only to administrators.
-- [ ] T035 [P] [US5] Define the page guides for the inbox, workflows, repositories, jobs, issues, pull requests, and package updates in `apps/web/app/guides/`, and mark the targets on their pages.
+- [x] T035 [P] [US5] Define the page guides for the inbox, workflows, repositories, jobs, issues, pull requests, and package updates in `apps/web/app/guides/`, and mark the targets on their pages.
   - Depends on: T022, T033. Requirements: FR-020, FR-025.
   - Acceptance: Each guide has at most 5 steps and points to existing elements for a viewer and a manager, with entries and with an empty page. Steps for actions without permission are left out.
-- [ ] T036 [P] [US5] Define the page guides for security alerts, notifications, provider accounts, users, and all settings in `apps/web/app/guides/`, and mark the targets on their pages.
+- [x] T036 [P] [US5] Define the page guides for security alerts, notifications, provider accounts, users, and all settings in `apps/web/app/guides/`, and mark the targets on their pages.
   - Depends on: T028, T033. Requirements: FR-020, FR-025.
   - Acceptance: As T035. Each settings guide links to its documentation.
-- [ ] T037 [US5] Add a browser test that plays every guide in `apps/web/tests/e2e/guides.spec.ts`, and describe help and guides in `docs/guide/help.md`.
+- [x] T037 [US5] Add a browser test that plays every guide in `apps/web/tests/e2e/guides.spec.ts`, and describe help and guides in `docs/guide/help.md`.
   - Depends on: T034, T035, T036. Requirements: FR-018, FR-020, FR-026.
   - Acceptance: The test fails for a missing target, a missing text, a navigation entry without a guide, and a bubble that covers its target, at 360 and 1440 pixels. `pnpm docs:check` passes.
 
