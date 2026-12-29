@@ -29,11 +29,13 @@ type EligibilityModel = Prisma.RepositoryGetPayload<{ select: typeof eligibility
  */
 export function findAiRepairBlocker(
   request: Pick<UpdateRequest, 'aiAttempted' | 'headSha' | 'pullRequestNumber'> & {
-    repository: Pick<Repository, 'codingProjectKey'>;
+    repository: Pick<Repository, 'codingAgent' | 'codingProjectKey'>;
   },
 ): AiRepairBlocker | null {
   if (request.aiAttempted) return 'ALREADY_ATTEMPTED';
   if (!request.pullRequestNumber || !request.headSha) return 'NO_PULL_REQUEST';
+  // The runner repairs updates only with OpenCode.
+  if (request.repository.codingAgent !== 'OPENCODE') return 'AGENT_NOT_SUPPORTED';
   return request.repository.codingProjectKey ? null : 'NO_CODING_PROJECT';
 }
 

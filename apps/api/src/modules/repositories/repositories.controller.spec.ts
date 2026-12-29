@@ -104,6 +104,7 @@ describe('RepositoriesController', () => {
       updatesEnabled: false,
       labelsEnabledAt: null,
       mergesEnabledAt: null,
+      codingAgent: 'OPENCODE',
       codingProjectKey: null,
       aiTimeLimitMinutes: 30,
       encryptedWebhookSecret: null,
@@ -187,6 +188,7 @@ describe('RepositoriesController', () => {
     const repository = {
       enabled: true,
       updatesEnabled: false,
+      codingAgent: 'OPENCODE',
       codingProjectKey: null,
       aiTimeLimitMinutes: 30,
       id: 'repository-1',

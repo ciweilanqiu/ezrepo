@@ -1341,13 +1341,11 @@
     "aiRepairBlockers": {
       "ALREADY_ATTEMPTED": "The AI attempt for this update was already used.",
       "NO_PULL_REQUEST": "An AI repair needs a pull request.",
-      "NO_CODING_PROJECT": "An AI repair is not available, because no coding project is linked in the repository settings."
+      "NO_CODING_PROJECT": "An AI repair is not available, because no coding project is linked in the repository settings.",
+      "AGENT_NOT_SUPPORTED": "An AI repair is not available, because it supports only OpenCode. The repository uses another agent."
     },
     "aiSettingsTitle": "AI repair",
     "aiSettingsDescription": "If the repair rules fail, a manager can allow one attempt in the linked coding project.",
-    "codingProject": "Coding project",
-    "codingProjectHint": "Name in the runner configuration",
-    "codingProjectInvalid": "Use letters, digits, periods, hyphens, and underscores.",
     "aiTimeLimit": "Time limit in minutes",
     "saveSettings": "Save AI settings"
   },
@@ -1576,7 +1574,8 @@
       "webhook": "webhook",
       "workflowFilters": "workflow filters",
       "guides": "help and guides",
-      "prompts": "prompts"
+      "prompts": "prompts",
+      "codingAgent": "the coding agent"
     }
   },
   "guides": {
@@ -2035,11 +2034,43 @@
     "preview": "Preview",
     "previewTitle": "Preview with an example issue",
     "previewError": "The preview could not be created.",
-    "save": "Save",
+    "save": "Save prompt",
     "saved": "The prompt was saved.",
     "saveError": "The prompt could not be saved.",
     "reset": "Reset",
     "resetConfirm": "Remove your changed text? The inherited text applies again.",
     "cancel": "Cancel"
+  },
+  "codingAgent": {
+    "title": "Coding agent",
+    "description": "The runner uses this agent and project for AI repairs and agent tasks.",
+    "agent": "Agent",
+    "agents": {
+      "CLAUDE": "Claude Code",
+      "CODEX": "Codex",
+      "OPENCODE": "OpenCode",
+      "CUSTOM": "Custom script"
+    },
+    "references": {
+      "OPENCODE": {
+        "label": "OpenChamber project",
+        "help": "The name of the project in OpenChamber and in the runner configuration."
+      },
+      "CLAUDE": {
+        "label": "Claude Code project",
+        "help": "The name of the folder in which Claude Code runs, not its path."
+      },
+      "CODEX": {
+        "label": "Codex project",
+        "help": "The name of the folder in which Codex runs, not its path."
+      },
+      "CUSTOM": {
+        "label": "Project reference",
+        "help": "A name that your own script on the runner accepts."
+      }
+    },
+    "invalid": "Use letters, digits, periods, hyphens, and underscores.",
+    "save": "Save agent",
+    "error": "The agent could not be saved."
   }
 }

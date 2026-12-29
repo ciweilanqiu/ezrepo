@@ -223,7 +223,13 @@ describe('update requests integration', () => {
 
     expect((await send('manager', path, { headSha })).status).toBe(409);
     expect((await send('manager', `/${body.id}`)).body.aiRepairBlocker).toBe('NO_CODING_PROJECT');
-    await prisma.repository.update({ data: { codingProjectKey: 'first' }, where: { id: first.id } });
+    await prisma.repository.update({
+      data: { codingAgent: 'CLAUDE', codingProjectKey: 'first' },
+      where: { id: first.id },
+    });
+    expect((await send('manager', path, { headSha })).status).toBe(409);
+    expect((await send('manager', `/${body.id}`)).body.aiRepairBlocker).toBe('AGENT_NOT_SUPPORTED');
+    await prisma.repository.update({ data: { codingAgent: 'OPENCODE' }, where: { id: first.id } });
     expect((await send('manager', path, { headSha: 'c'.repeat(40) })).status).toBe(409);
     expect((await send('viewer', path, { headSha })).status).toBe(403);
     expect((await send('otherManager', path, { headSha })).status).toBe(404);

@@ -1341,13 +1341,11 @@
     "aiRepairBlockers": {
       "ALREADY_ATTEMPTED": "Próba AI dla tej aktualizacji została już wykorzystana.",
       "NO_PULL_REQUEST": "Naprawa przez AI wymaga pull requesta.",
-      "NO_CODING_PROJECT": "Naprawa przez AI jest niedostępna, ponieważ w ustawieniach repozytorium nie powiązano projektu programistycznego."
+      "NO_CODING_PROJECT": "Naprawa przez AI jest niedostępna, ponieważ w ustawieniach repozytorium nie powiązano projektu programistycznego.",
+      "AGENT_NOT_SUPPORTED": "Naprawa AI jest niedostępna, ponieważ obsługuje tylko OpenCode. Repozytorium używa innego agenta."
     },
     "aiSettingsTitle": "Naprawa przez AI",
     "aiSettingsDescription": "Jeśli reguły naprawy zawiodą, menedżer może zezwolić na jedną próbę w powiązanym projekcie programistycznym.",
-    "codingProject": "Projekt programistyczny",
-    "codingProjectHint": "Nazwa w konfiguracji runnera",
-    "codingProjectInvalid": "Użyj liter, cyfr, kropek, łączników i podkreśleń.",
     "aiTimeLimit": "Limit czasu w minutach",
     "saveSettings": "Zapisz ustawienia AI"
   },
@@ -1576,7 +1574,8 @@
       "webhook": "webhook",
       "workflowFilters": "filtry workflow",
       "guides": "pomoc i przewodniki",
-      "prompts": "prompty"
+      "prompts": "prompty",
+      "codingAgent": "agent programujący"
     }
   },
   "guides": {
@@ -2035,11 +2034,43 @@
     "preview": "Podgląd",
     "previewTitle": "Podgląd z przykładowym zgłoszeniem",
     "previewError": "Nie udało się utworzyć podglądu.",
-    "save": "Zapisz",
+    "save": "Zapisz prompt",
     "saved": "Prompt został zapisany.",
     "saveError": "Nie udało się zapisać promptu.",
     "reset": "Przywróć",
     "resetConfirm": "Usunąć zmieniony tekst? Znów będzie obowiązywać tekst odziedziczony.",
     "cancel": "Anuluj"
+  },
+  "codingAgent": {
+    "title": "Agent programujący",
+    "description": "Runner używa tego agenta i projektu do napraw AI i zadań agenta.",
+    "agent": "Agent",
+    "agents": {
+      "CLAUDE": "Claude Code",
+      "CODEX": "Codex",
+      "OPENCODE": "OpenCode",
+      "CUSTOM": "Własny skrypt"
+    },
+    "references": {
+      "OPENCODE": {
+        "label": "Projekt OpenChamber",
+        "help": "Nazwa projektu w OpenChamber i w konfiguracji runnera."
+      },
+      "CLAUDE": {
+        "label": "Projekt Claude Code",
+        "help": "Nazwa folderu, w którym działa Claude Code, a nie ścieżka."
+      },
+      "CODEX": {
+        "label": "Projekt Codex",
+        "help": "Nazwa folderu, w którym działa Codex, a nie ścieżka."
+      },
+      "CUSTOM": {
+        "label": "Odwołanie do projektu",
+        "help": "Nazwa akceptowana przez własny skrypt na runnerze."
+      }
+    },
+    "invalid": "Użyj liter, cyfr, kropek, łączników i podkreśleń.",
+    "save": "Zapisz agenta",
+    "error": "Nie udało się zapisać agenta."
   }
 }

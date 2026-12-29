@@ -17,7 +17,7 @@ const updateBlockers = ['PROVIDER_NOT_SUPPORTED', 'NOT_ENABLED', 'NO_RUNNER', 'N
 /** Reason why updates of a repository cannot be approved. */
 export type UpdateBlocker = (typeof updateBlockers)[number];
 
-const aiRepairBlockers = ['ALREADY_ATTEMPTED', 'NO_PULL_REQUEST', 'NO_CODING_PROJECT'] as const;
+const aiRepairBlockers = ['ALREADY_ATTEMPTED', 'NO_PULL_REQUEST', 'AGENT_NOT_SUPPORTED', 'NO_CODING_PROJECT'] as const;
 
 /** Reason why no AI attempt can be allowed for a request that needs help. */
 export type AiRepairBlocker = (typeof aiRepairBlockers)[number];
@@ -36,6 +36,7 @@ export const updateRequestDetailInclude = {
   repository: {
     select: {
       aiTimeLimitMinutes: true,
+      codingAgent: true,
       codingProjectKey: true,
       name: true,
       owner: true,

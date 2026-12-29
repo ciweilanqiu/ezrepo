@@ -11,6 +11,7 @@ export const docsLinks = {
   apiTokens: 'guide/api-tokens#create-a-token',
   automation: 'guide/automation#how-it-works',
   browserPush: 'notifications#browser-push',
+  codingAgent: 'guide/automation#choose-the-agent',
   databaseUpdate: 'deployment#database-update-missing',
   guides: 'guide/help#guides',
   mcpAdministration: 'mcp#token-administration',

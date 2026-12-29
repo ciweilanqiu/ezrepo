@@ -40,7 +40,7 @@ test('changes, previews, and resets a global prompt', async ({ page }, testInfo)
   const changes = await mockPrompts(page, 'GLOBAL');
   await page.goto('/admin/settings/prompts');
   const editor = page.getByRole('textbox', { name: 'Prompt' });
-  const save = page.getByRole('button', { exact: true, name: 'Save' });
+  const save = page.getByRole('button', { name: 'Save prompt' });
   await expect(page.getByText('Default text of ezRepo')).toBeVisible();
   await expect(save).toBeDisabled();
 
@@ -77,7 +77,7 @@ test('changes a prompt of a repository as manager without access to the global p
   await page.getByRole('combobox', { name: 'Task' }).click();
   await page.getByRole('option', { name: 'Request changes' }).click();
   await page.getByRole('textbox', { name: 'Prompt' }).fill('Only {{feedback}}');
-  await page.getByRole('button', { exact: true, name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save prompt' }).click();
   await expect(page.getByText(/^Own text of this repository/u)).toBeVisible();
   expect(changes).toEqual(['PUT REQUEST_CHANGES?repositoryId=repository-1']);
 

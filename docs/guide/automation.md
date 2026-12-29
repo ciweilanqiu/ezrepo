@@ -59,6 +59,22 @@ another target branch always needs a new approval.
 The runner cannot bypass the protection of a branch. If GitHub requires a review, the merge fails until the review exists.
 [Package updates](./package-updates) are merged by their own workflow.
 
+## Choose the agent
+
+An agent is a program that works on your code with a language model. System administrators choose it for each repository,
+in the section **Coding agent** on the page of the repository. AI repairs and agent tasks use the same agent and project.
+
+| Agent             | Name of the project                                 |
+| ----------------- | --------------------------------------------------- |
+| **OpenCode**      | Project in OpenChamber                              |
+| **Claude Code**   | Folder in which Claude Code runs                    |
+| **Codex**         | Folder in which Codex runs                          |
+| **Custom script** | Any name that your own script on the runner accepts |
+
+Enter a name, never a path. The runner decides in its own configuration which directory and command belong to the agent
+and the name, so ezRepo cannot start another program. The [AI repair](./package-updates#allow-an-ai-repair) of package
+updates supports only OpenCode.
+
 ## Prompts for agents
 
 ezRepo creates the task for an agent from a prompt. There is one prompt for a plan, one for the implementation of an

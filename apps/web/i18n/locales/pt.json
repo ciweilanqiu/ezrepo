@@ -1341,13 +1341,11 @@
     "aiRepairBlockers": {
       "ALREADY_ATTEMPTED": "A tentativa com IA para esta atualização já foi utilizada.",
       "NO_PULL_REQUEST": "Um reparo com IA precisa de uma pull request.",
-      "NO_CODING_PROJECT": "O reparo com IA não está disponível porque não há nenhum projeto de programação vinculado nas configurações do repositório."
+      "NO_CODING_PROJECT": "O reparo com IA não está disponível porque não há nenhum projeto de programação vinculado nas configurações do repositório.",
+      "AGENT_NOT_SUPPORTED": "A reparação por IA não está disponível, porque só suporta o OpenCode. O repositório usa outro agente."
     },
     "aiSettingsTitle": "Reparo com IA",
     "aiSettingsDescription": "Se as regras de reparo falharem, um gerente pode permitir uma tentativa no projeto de programação vinculado.",
-    "codingProject": "Projeto de programação",
-    "codingProjectHint": "Nome na configuração do runner",
-    "codingProjectInvalid": "Use letras, dígitos, pontos, hífenes e sublinhados.",
     "aiTimeLimit": "Limite de tempo em minutos",
     "saveSettings": "Salvar configurações de IA"
   },
@@ -1576,7 +1574,8 @@
       "webhook": "webhook",
       "workflowFilters": "filtros de workflow",
       "guides": "ajuda e guias",
-      "prompts": "prompts"
+      "prompts": "prompts",
+      "codingAgent": "o agente de programação"
     }
   },
   "guides": {
@@ -2035,11 +2034,43 @@
     "preview": "Pré-visualizar",
     "previewTitle": "Pré-visualização com uma issue de exemplo",
     "previewError": "Não foi possível criar a pré-visualização.",
-    "save": "Guardar",
+    "save": "Guardar prompt",
     "saved": "O prompt foi guardado.",
     "saveError": "Não foi possível guardar o prompt.",
     "reset": "Repor",
     "resetConfirm": "Remover o texto alterado? O texto herdado volta a aplicar-se.",
     "cancel": "Cancelar"
+  },
+  "codingAgent": {
+    "title": "Agente de programação",
+    "description": "O runner usa este agente e este projeto para reparações por IA e tarefas de agente.",
+    "agent": "Agente",
+    "agents": {
+      "CLAUDE": "Claude Code",
+      "CODEX": "Codex",
+      "OPENCODE": "OpenCode",
+      "CUSTOM": "Script próprio"
+    },
+    "references": {
+      "OPENCODE": {
+        "label": "Projeto do OpenChamber",
+        "help": "O nome do projeto no OpenChamber e na configuração do runner."
+      },
+      "CLAUDE": {
+        "label": "Projeto do Claude Code",
+        "help": "O nome da pasta em que o Claude Code é executado, não o caminho."
+      },
+      "CODEX": {
+        "label": "Projeto do Codex",
+        "help": "O nome da pasta em que o Codex é executado, não o caminho."
+      },
+      "CUSTOM": {
+        "label": "Referência do projeto",
+        "help": "Um nome que o teu script no runner aceite."
+      }
+    },
+    "invalid": "Usa letras, dígitos, pontos, hífenes e sublinhados.",
+    "save": "Guardar agente",
+    "error": "Não foi possível guardar o agente."
   }
 }

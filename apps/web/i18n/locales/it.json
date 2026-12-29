@@ -1341,13 +1341,11 @@
     "aiRepairBlockers": {
       "ALREADY_ATTEMPTED": "Il tentativo con IA per questo aggiornamento è già stato utilizzato.",
       "NO_PULL_REQUEST": "Una riparazione con IA richiede una pull request.",
-      "NO_CODING_PROJECT": "La riparazione con IA non è disponibile perché nelle impostazioni del repository non è collegato alcun progetto di programmazione."
+      "NO_CODING_PROJECT": "La riparazione con IA non è disponibile perché nelle impostazioni del repository non è collegato alcun progetto di programmazione.",
+      "AGENT_NOT_SUPPORTED": "La riparazione con IA non è disponibile perché supporta solo OpenCode. Il repository usa un altro agente."
     },
     "aiSettingsTitle": "Riparazione con IA",
     "aiSettingsDescription": "Se le regole di riparazione non riescono, un gestore può consentire un tentativo nel progetto di programmazione collegato.",
-    "codingProject": "Progetto di programmazione",
-    "codingProjectHint": "Nome nella configurazione del runner",
-    "codingProjectInvalid": "Usa lettere, cifre, punti, trattini e trattini bassi.",
     "aiTimeLimit": "Limite di tempo in minuti",
     "saveSettings": "Salva impostazioni IA"
   },
@@ -1576,7 +1574,8 @@
       "webhook": "webhook",
       "workflowFilters": "filtri workflow",
       "guides": "aiuto e guide",
-      "prompts": "prompt"
+      "prompts": "prompt",
+      "codingAgent": "l’agente di programmazione"
     }
   },
   "guides": {
@@ -2035,11 +2034,43 @@
     "preview": "Anteprima",
     "previewTitle": "Anteprima con una issue di esempio",
     "previewError": "Impossibile creare l’anteprima.",
-    "save": "Salva",
+    "save": "Salva prompt",
     "saved": "Il prompt è stato salvato.",
     "saveError": "Impossibile salvare il prompt.",
     "reset": "Ripristina",
     "resetConfirm": "Rimuovere il testo modificato? Tornerà a valere il testo ereditato.",
     "cancel": "Annulla"
+  },
+  "codingAgent": {
+    "title": "Agente di programmazione",
+    "description": "Il runner usa questo agente e questo progetto per le riparazioni con IA e le attività dell’agente.",
+    "agent": "Agente",
+    "agents": {
+      "CLAUDE": "Claude Code",
+      "CODEX": "Codex",
+      "OPENCODE": "OpenCode",
+      "CUSTOM": "Script personalizzato"
+    },
+    "references": {
+      "OPENCODE": {
+        "label": "Progetto OpenChamber",
+        "help": "Il nome del progetto in OpenChamber e nella configurazione del runner."
+      },
+      "CLAUDE": {
+        "label": "Progetto Claude Code",
+        "help": "Il nome della cartella in cui viene eseguito Claude Code, non il percorso."
+      },
+      "CODEX": {
+        "label": "Progetto Codex",
+        "help": "Il nome della cartella in cui viene eseguito Codex, non il percorso."
+      },
+      "CUSTOM": {
+        "label": "Riferimento del progetto",
+        "help": "Un nome accettato dal tuo script sul runner."
+      }
+    },
+    "invalid": "Usa lettere, cifre, punti, trattini e trattini bassi.",
+    "save": "Salva agente",
+    "error": "Impossibile salvare l’agente."
   }
 }

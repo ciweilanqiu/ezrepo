@@ -222,8 +222,8 @@ This step requires OpenCode 2 with a configured model provider. Prepare the host
 
    `url` defaults to the value shown. Without `model`, OpenCode uses its default model.
 
-5. In the settings of the repository in ezRepo, enter the name of the project, here `project`, as **Coding project**, and
-   set the time limit.
+5. On the page of the repository in ezRepo, open **Coding agent**, select **OpenCode**, and enter the name of the project,
+   here `project`. Then set the time limit in the section for package updates.
 6. Import `ai-repair.json` into n8n and configure it like `apply.json`. Select the **SSH Private Key** credential for the
    host where OpenCode runs. It may be another host than the one for `apply.json`.
 

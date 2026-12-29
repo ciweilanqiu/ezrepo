@@ -30,6 +30,7 @@ import {
 } from 'class-validator';
 
 import { ENV } from '../../config/env.js';
+import { CodingAgent } from '../../generated/prisma/client.js';
 import { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
@@ -70,6 +71,9 @@ export class UpdateRepositoryDto {
   @IsOptional() @IsBoolean() updatesEnabled?: boolean;
   @IsOptional() @IsBoolean() labelsEnabled?: boolean;
   @IsOptional() @IsBoolean() mergesEnabled?: boolean;
+  @ValidateIf((_, value) => value !== undefined)
+  @IsEnum(CodingAgent)
+  codingAgent?: CodingAgent;
   @IsOptional()
   @Matches(/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/)
   codingProjectKey?: string | null;
@@ -102,6 +106,7 @@ class SetRepositoryWebhookSecretDto {
 
 const repositoryFieldSchema = {
   aiTimeLimitMinutes: true,
+  codingAgent: true,
   codingProjectKey: true,
   enabled: true,
   id: true,

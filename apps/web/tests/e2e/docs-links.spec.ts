@@ -19,6 +19,7 @@ const areasByPage: Record<string, Partial<Record<DocsArea, string>>> = {
   '/repositories/repository-1': {
     aiRepair: 'AI repair',
     automation: 'automation',
+    codingAgent: 'the coding agent',
     members: 'repository members',
     packageUpdates: 'package updates',
     repository: 'repository settings',

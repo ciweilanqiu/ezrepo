@@ -252,13 +252,14 @@ export function useEzRepoApi() {
           Pick<
             Repository,
             | 'aiTimeLimitMinutes'
+            | 'codingAgent'
             | 'codingProjectKey'
             | 'enabled'
             | 'issueRetentionDays'
             | 'pullRequestRetentionDays'
             | 'updatesEnabled'
             | 'workflowRunRetentionDays'
-          > & { labelsEnabled: boolean }
+          > & { labelsEnabled: boolean; mergesEnabled: boolean }
         >,
       ): Promise<AxiosResponse<Repository>> => api.patch(`${apiEndpoints.repositories}/${id}`, input),
       upsertMembership: (

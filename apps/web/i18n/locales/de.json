@@ -1341,13 +1341,11 @@
     "aiRepairBlockers": {
       "ALREADY_ATTEMPTED": "Der KI-Versuch für dieses Update wurde bereits verwendet.",
       "NO_PULL_REQUEST": "Eine KI-Reparatur benötigt einen Pull Request.",
-      "NO_CODING_PROJECT": "Eine KI-Reparatur ist nicht verfügbar, weil in den Repository-Einstellungen kein Coding-Projekt verknüpft ist."
+      "NO_CODING_PROJECT": "Eine KI-Reparatur ist nicht verfügbar, weil in den Repository-Einstellungen kein Coding-Projekt verknüpft ist.",
+      "AGENT_NOT_SUPPORTED": "Eine KI-Reparatur ist nicht verfügbar, weil sie nur OpenCode unterstützt. Das Repository verwendet einen anderen Agenten."
     },
     "aiSettingsTitle": "KI-Reparatur",
     "aiSettingsDescription": "Wenn die Reparaturregeln nicht helfen, können Manager einen Versuch im verknüpften Coding-Projekt erlauben.",
-    "codingProject": "Coding-Projekt",
-    "codingProjectHint": "Name in der Runner-Konfiguration",
-    "codingProjectInvalid": "Verwende Buchstaben, Ziffern, Punkte, Binde- und Unterstriche.",
     "aiTimeLimit": "Zeitlimit in Minuten",
     "saveSettings": "KI-Einstellungen speichern"
   },
@@ -1576,7 +1574,8 @@
       "webhook": "Webhook",
       "workflowFilters": "Workflow-Filter",
       "guides": "Hilfe und Guides",
-      "prompts": "Prompts"
+      "prompts": "Prompts",
+      "codingAgent": "Coding-Agent"
     }
   },
   "guides": {
@@ -2035,11 +2034,43 @@
     "preview": "Vorschau",
     "previewTitle": "Vorschau mit einem Beispiel-Issue",
     "previewError": "Die Vorschau konnte nicht erstellt werden.",
-    "save": "Speichern",
+    "save": "Prompt speichern",
     "saved": "Der Prompt wurde gespeichert.",
     "saveError": "Der Prompt konnte nicht gespeichert werden.",
     "reset": "Zurücksetzen",
     "resetConfirm": "Geänderten Text entfernen? Danach gilt wieder der übernommene Text.",
     "cancel": "Abbrechen"
+  },
+  "codingAgent": {
+    "title": "Coding-Agent",
+    "description": "Der Runner verwendet diesen Agenten und dieses Projekt für KI-Reparaturen und Agenten-Aufgaben.",
+    "agent": "Agent",
+    "agents": {
+      "CLAUDE": "Claude Code",
+      "CODEX": "Codex",
+      "OPENCODE": "OpenCode",
+      "CUSTOM": "Eigenes Skript"
+    },
+    "references": {
+      "OPENCODE": {
+        "label": "OpenChamber-Projekt",
+        "help": "Der Name des Projekts in OpenChamber und in der Runner-Konfiguration."
+      },
+      "CLAUDE": {
+        "label": "Claude-Code-Projekt",
+        "help": "Der Name des Ordners, in dem Claude Code läuft, nicht der Pfad."
+      },
+      "CODEX": {
+        "label": "Codex-Projekt",
+        "help": "Der Name des Ordners, in dem Codex läuft, nicht der Pfad."
+      },
+      "CUSTOM": {
+        "label": "Projekt-Referenz",
+        "help": "Ein Name, den dein eigenes Skript auf dem Runner akzeptiert."
+      }
+    },
+    "invalid": "Verwende Buchstaben, Ziffern, Punkte, Binde- und Unterstriche.",
+    "save": "Agent speichern",
+    "error": "Der Agent konnte nicht gespeichert werden."
   }
 }

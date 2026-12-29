@@ -1341,13 +1341,11 @@
     "aiRepairBlockers": {
       "ALREADY_ATTEMPTED": "La tentative par IA pour cette mise à jour a déjà été utilisée.",
       "NO_PULL_REQUEST": "Une réparation par IA nécessite une pull request.",
-      "NO_CODING_PROJECT": "La réparation par IA n’est pas disponible, car aucun projet de développement n’est associé dans les paramètres du dépôt."
+      "NO_CODING_PROJECT": "La réparation par IA n’est pas disponible, car aucun projet de développement n’est associé dans les paramètres du dépôt.",
+      "AGENT_NOT_SUPPORTED": "La réparation par IA n’est pas disponible, car elle ne prend en charge qu’OpenCode. Le dépôt utilise un autre agent."
     },
     "aiSettingsTitle": "Réparation par IA",
     "aiSettingsDescription": "Si les règles de réparation échouent, un gestionnaire peut autoriser une tentative dans le projet de développement associé.",
-    "codingProject": "Projet de développement",
-    "codingProjectHint": "Nom dans la configuration du runner",
-    "codingProjectInvalid": "Utilisez des lettres, des chiffres, des points, des tirets et des tirets bas.",
     "aiTimeLimit": "Limite de temps en minutes",
     "saveSettings": "Enregistrer les paramètres d’IA"
   },
@@ -1576,7 +1574,8 @@
       "webhook": "webhook",
       "workflowFilters": "filtres de flux",
       "guides": "l’aide et les guides",
-      "prompts": "prompts"
+      "prompts": "prompts",
+      "codingAgent": "l’agent de programmation"
     }
   },
   "guides": {
@@ -2035,11 +2034,43 @@
     "preview": "Aperçu",
     "previewTitle": "Aperçu avec une issue d’exemple",
     "previewError": "L’aperçu n’a pas pu être créé.",
-    "save": "Enregistrer",
+    "save": "Enregistrer le prompt",
     "saved": "Le prompt a été enregistré.",
     "saveError": "Le prompt n’a pas pu être enregistré.",
     "reset": "Réinitialiser",
     "resetConfirm": "Supprimer le texte modifié ? Le texte hérité s’appliquera de nouveau.",
     "cancel": "Annuler"
+  },
+  "codingAgent": {
+    "title": "Agent de programmation",
+    "description": "Le runner utilise cet agent et ce projet pour les réparations par IA et les tâches d’agent.",
+    "agent": "Agent",
+    "agents": {
+      "CLAUDE": "Claude Code",
+      "CODEX": "Codex",
+      "OPENCODE": "OpenCode",
+      "CUSTOM": "Script personnalisé"
+    },
+    "references": {
+      "OPENCODE": {
+        "label": "Projet OpenChamber",
+        "help": "Le nom du projet dans OpenChamber et dans la configuration du runner."
+      },
+      "CLAUDE": {
+        "label": "Projet Claude Code",
+        "help": "Le nom du dossier dans lequel Claude Code s’exécute, pas son chemin."
+      },
+      "CODEX": {
+        "label": "Projet Codex",
+        "help": "Le nom du dossier dans lequel Codex s’exécute, pas son chemin."
+      },
+      "CUSTOM": {
+        "label": "Référence du projet",
+        "help": "Un nom accepté par ton propre script sur le runner."
+      }
+    },
+    "invalid": "Utilise des lettres, des chiffres, des points, des tirets et des tirets bas.",
+    "save": "Enregistrer l’agent",
+    "error": "L’agent n’a pas pu être enregistré."
   }
 }

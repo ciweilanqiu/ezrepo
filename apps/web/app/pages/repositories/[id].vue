@@ -85,6 +85,7 @@
           :repository="repository"
           @updated="handleRepositoryUpdated"
         />
+        <ModulesRepositoriesDetailsCodingAgentCard :repository="repository" @updated="handleRepositoryUpdated" />
         <ModulesRepositoriesDetailsAutomationCard :repository="repository" @updated="handleRepositoryUpdated" />
         <div class="grid gap-6 lg:grid-cols-2">
           <ModulesRepositoriesDetailsWorkflowFiltersCard :repository-id="repository.id" />

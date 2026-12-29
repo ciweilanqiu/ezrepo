@@ -35,6 +35,7 @@ System administrators can:
 | Retention              | Keep data for a different time than the [system settings](./settings#system-settings) define                           |
 | **Repository webhook** | Receive changes immediately, see [Configure a repository webhook](../provider-webhooks#configure-a-repository-webhook) |
 | **Updates**            | Allow approved updates and an AI repair, see [Prepare the repository](./package-updates#prepare-the-repository)        |
+| **Coding agent**       | Choose the agent and its project, see [Choose the agent](./automation#choose-the-agent)                                |
 | **Automation**         | Set labels and merge approved pull requests, see [Automation](./automation)                                            |
 | **Workflow filters**   | Choose the workflows that ezRepo reads, see [Workflow filters](../repositories#workflow-filters)                       |
 | **Members**            | Give users access, see [Members and profile pictures](../repositories#members-and-profile-pictures)                    |

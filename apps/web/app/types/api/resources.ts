@@ -282,9 +282,15 @@ export interface UpdateProviderAccount {
   enabled?: boolean;
 }
 
+/** Programs that a runner can use for coding tasks. */
+export const codingAgents = ['OPENCODE', 'CLAUDE', 'CODEX', 'CUSTOM'] as const;
+
+export type CodingAgent = (typeof codingAgents)[number];
+
 /** Tracked repository and its retention settings. */
 export interface Repository {
   aiTimeLimitMinutes: number;
+  codingAgent: CodingAgent;
   codingProjectKey: string | null;
   enabled: boolean;
   id: string;
@@ -685,7 +691,7 @@ export interface UpdateJob {
 
 /** Update request with its complete history. */
 export interface UpdateRequestDetail extends UpdateRequest {
-  aiRepairBlocker: 'ALREADY_ATTEMPTED' | 'NO_PULL_REQUEST' | 'NO_CODING_PROJECT' | null;
+  aiRepairBlocker: 'ALREADY_ATTEMPTED' | 'NO_PULL_REQUEST' | 'AGENT_NOT_SUPPORTED' | 'NO_CODING_PROJECT' | null;
   aiTimeLimitMinutes: number;
   canManage: boolean;
   decisions: UpdateDecision[];

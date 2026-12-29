@@ -107,7 +107,15 @@ describe('runner integration', () => {
     const response = await send(token, 'GET', '/runner/repositories');
 
     await expect(response.json()).resolves.toEqual([
-      { baseUrl: null, id: repositoryIds[0], name: 'first', owner: 'ezrepo', providerType: 'GITHUB' },
+      {
+        baseUrl: null,
+        codingAgent: 'OPENCODE',
+        codingProjectKey: null,
+        id: repositoryIds[0],
+        name: 'first',
+        owner: 'ezrepo',
+        providerType: 'GITHUB',
+      },
     ]);
     expect((await prisma.runner.findUniqueOrThrow({ where: { id } })).lastSeenAt).toBeInstanceOf(Date);
   });
