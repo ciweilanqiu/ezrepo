@@ -42,7 +42,11 @@ describe('work item tasks integration', () => {
   beforeEach(async () => {
     await new TestDatabaseService(prisma).cleanup();
     repositoryId = (
-      await fixture.createRepository('first', { labelsEnabledAt: new Date(), mergesEnabledAt: new Date() })
+      await fixture.createRepository('first', {
+        agentTasksEnabledAt: new Date(),
+        labelsEnabledAt: new Date(),
+        mergesEnabledAt: new Date(),
+      })
     ).id;
     admin = await fixture.createUser('admin', 'SYSTEM_ADMIN');
     await prisma.runnerRepository.deleteMany();
@@ -102,10 +106,13 @@ describe('work item tasks integration', () => {
         },
       },
     });
-    if (kind === 'MERGE') {
+    if (kind !== 'LABEL') {
       const { id } = await prisma.workItemDecision.findFirstOrThrow({ where: { workItemId: item.id } });
       await prisma.workItemTask.updateMany({
-        data: { decisionId: id, payload: { expectedHeadSha: 'a'.repeat(40), expectedTargetBranch: 'main' } },
+        data: {
+          decisionId: id,
+          payload: kind === 'MERGE' ? { expectedHeadSha: 'a'.repeat(40), expectedTargetBranch: 'main' } : {},
+        },
         where: { workItemId: item.id },
       });
     }
@@ -248,11 +255,16 @@ describe('work item tasks integration', () => {
     expect(await prisma.workItem.findUnique({ where: { id } })).toMatchObject({ state: 'APPROVED' });
   });
 
-  it.each([null, 'later'])('offers no merge after its activation changed to %s', async (activation) => {
-    await createTask('MERGE');
-    const mergesEnabledAt = activation && new Date(Date.now() + 1_000);
-    await prisma.repository.update({ data: { mergesEnabledAt }, where: { id: repositoryId } });
-    expect((await send('/claim', { kinds: ['MERGE'] })).status).toBe(204);
+  it.each([
+    ['MERGE', 'mergesEnabledAt', null],
+    ['MERGE', 'mergesEnabledAt', 'later'],
+    ['PLAN', 'agentTasksEnabledAt', null],
+    ['PLAN', 'agentTasksEnabledAt', 'later'],
+  ] as const)('offers no %s after %s changed to %s', async (kind, field, activation) => {
+    await createTask(kind);
+    const enabledAt = activation && new Date(Date.now() + 1_000);
+    await prisma.repository.update({ data: { [field]: enabledAt }, where: { id: repositoryId } });
+    expect((await send('/claim', { kinds: [kind] })).status).toBe(204);
   });
 
   it('keeps the status of an item whose label could not be changed', async () => {

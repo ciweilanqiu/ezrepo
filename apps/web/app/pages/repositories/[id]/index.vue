@@ -18,6 +18,8 @@
     </div>
 
     <ModulesRepositoriesDetailsGeneralCard v-if="!isAdmin" :editable="false" :repository="repository" />
+    <!-- System administrators find the prompts in the tab for the automation. -->
+    <ModulesPromptsCard v-if="canViewAlerts && !isAdmin" :repository-id="repository.id" />
   </div>
 </template>
 

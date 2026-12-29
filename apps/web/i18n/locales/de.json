@@ -424,7 +424,8 @@
       "mcp": "MCP-Zugriff",
       "system": "System",
       "runners": "Runner",
-      "apiTokens": "API-Tokens"
+      "apiTokens": "API-Tokens",
+      "prompts": "Prompts"
     },
     "username": "Benutzername",
     "usernameConflict": "Dieser Benutzername wird bereits verwendet.",
@@ -1091,7 +1092,12 @@
       "labelsDescription": "Gilt für Statusänderungen ab jetzt. Der Runner braucht ein Token mit der Berechtigung, Labels zu ändern.",
       "error": "Die Einstellung konnte nicht gespeichert werden.",
       "merges": "Freigegebene Pull Requests mergen",
-      "mergesDescription": "Gilt für Freigaben ab jetzt. Der Runner führt nur den freigegebenen Commit zusammen, und erst wenn alle Prüfungen bestanden sind."
+      "mergesDescription": "Gilt für Freigaben ab jetzt. Der Runner führt nur den freigegebenen Commit zusammen, und erst wenn alle Prüfungen bestanden sind.",
+      "agent": "Freigegebene Issues von einem Agenten planen lassen",
+      "agentDescription": "Gilt für Freigaben ab jetzt. Der Agent läuft in einer isolierten Umgebung, und der Runner veröffentlicht den Plan auf einem eigenen Branch und als Kommentar am Issue.",
+      "agentProject": "Trage zuerst das Projekt unter „Coding-Agent“ ein. Bis dahin lassen sich Issues nicht freigeben.",
+      "agentTimeLimit": "Zeitlimit je Aufgabe in Minuten",
+      "agentSave": "Zeitlimit speichern"
     }
   },
   "securityAlerts": {
@@ -1348,13 +1354,11 @@
     "aiRepairBlockers": {
       "ALREADY_ATTEMPTED": "Der KI-Versuch für dieses Update wurde bereits verwendet.",
       "NO_PULL_REQUEST": "Eine KI-Reparatur benötigt einen Pull Request.",
-      "NO_CODING_PROJECT": "Eine KI-Reparatur ist nicht verfügbar, weil in den Repository-Einstellungen kein Coding-Projekt verknüpft ist."
+      "NO_CODING_PROJECT": "Eine KI-Reparatur ist nicht verfügbar, weil in den Repository-Einstellungen kein Coding-Projekt verknüpft ist.",
+      "AGENT_NOT_SUPPORTED": "Eine KI-Reparatur ist nicht verfügbar, weil sie nur OpenCode unterstützt. Das Repository verwendet einen anderen Agenten."
     },
     "aiSettingsTitle": "KI-Reparatur",
     "aiSettingsDescription": "Wenn die Reparaturregeln nicht helfen, können Manager einen Versuch im verknüpften Coding-Projekt erlauben.",
-    "codingProject": "Coding-Projekt",
-    "codingProjectHint": "Name in der Runner-Konfiguration",
-    "codingProjectInvalid": "Verwende Buchstaben, Ziffern, Punkte, Binde- und Unterstriche.",
     "aiTimeLimit": "Zeitlimit in Minuten",
     "saveSettings": "KI-Einstellungen speichern"
   },
@@ -1403,7 +1407,10 @@
       "WITHDRAW": "Freigabe zurücknehmen",
       "RECONSIDER": "Erneut prüfen",
       "APPROVE_AND_MERGE": "Freigeben und mergen",
-      "RETRY": "Neu starten"
+      "RETRY": "Neu starten",
+      "APPROVE_AND_PLAN": "Freigeben und Plan erstellen",
+      "APPROVE_PLAN": "Plan freigeben",
+      "REQUEST_CHANGES": "Änderungen anfordern"
     },
     "rejected": "Abgelehnt: {count}",
     "rejectSkipped": "Nicht abgelehnt, weil sie sich geändert haben: {count}",
@@ -1426,11 +1433,11 @@
       "REOPENED": "Beim Provider wieder geöffnet",
       "CHECKS_FAILED": "Eine Prüfung ist fehlgeschlagen",
       "CHECKS_MISSING": "Innerhalb einer Stunde ist keine Prüfung gestartet",
-      "HEAD_CHANGED": "Der Pull Request hat einen neuen Commit",
+      "HEAD_CHANGED": "Der Branch hat einen neuen Commit",
       "TARGET_CHANGED": "Der Ziel-Branch hat sich geändert",
       "CONFLICT": "Der Pull Request hat Konflikte mit dem Ziel-Branch",
       "CHECKS_NOT_PASSED": "Nicht alle Prüfungen sind bestanden, oder ein nötiges Review fehlt",
-      "NO_CHANGE": "Der Agent hat nichts geändert",
+      "NO_CHANGE": "Der Agent hat kein Ergebnis geliefert",
       "NOT_ALLOWED": "Der Runner erlaubt diesen Schritt nicht",
       "SESSION_FAILED": "Der Chat mit dem Agenten ist fehlgeschlagen",
       "TIME_LIMIT": "Das Zeitlimit wurde erreicht",
@@ -1453,7 +1460,11 @@
       "mergeNote": "Deine Freigabe gilt nur für diese Version. Der Runner führt den Pull Request zusammen, sobald alle Prüfungen bestanden sind.",
       "mergeFailed": "Der Pull Request wurde nicht zusammengeführt",
       "failed": "Der letzte Schritt ist fehlgeschlagen",
-      "approvalUnavailable": "Freigabe noch nicht möglich"
+      "approvalUnavailable": "Freigabe noch nicht möglich",
+      "planNote": "Deine Freigabe gilt nur für diesen Stand. Ein Agent erstellt einen Plan, über den du danach entscheidest. Umgesetzt wird noch nichts.",
+      "approvePlanNote": "Deine Freigabe gilt nur für diesen Plan. Der Agent setzt ihn noch nicht automatisch um.",
+      "agentWaiting": "Der Plan wartet auf den Runner.",
+      "agentWorking": "Der Agent arbeitet am Plan. Wenn du die Freigabe zurücknimmst, hört er auf."
     },
     "comments": {
       "title": "Kommentare",
@@ -1467,7 +1478,31 @@
     "undoError": "Das lässt sich nicht mehr rückgängig machen.",
     "blockers": {
       "DRAFT": "Der Pull Request ist ein Entwurf. Markiere ihn zuerst beim Anbieter als bereit.",
-      "NO_CHECKS": "Für diesen Commit sind noch keine Prüfungen bekannt. Nur Pull Requests mit bestandenen Prüfungen werden zusammengeführt."
+      "NO_CHECKS": "Für diesen Commit sind noch keine Prüfungen bekannt. Nur Pull Requests mit bestandenen Prüfungen werden zusammengeführt.",
+      "NO_PROJECT": "Für dieses Repository ist kein Projekt eines Coding-Agenten hinterlegt. Ein Systemadministrator kann es auf der Seite des Repositories eintragen."
+    },
+    "changeRequest": {
+      "title": "Änderungen anfordern",
+      "description": "Der Agent überarbeitet den Plan im selben Chat.",
+      "label": "Was soll sich ändern?",
+      "cancel": "Abbrechen",
+      "submit": "An Agenten senden"
+    },
+    "plan": {
+      "title": "Plan",
+      "revision": "Fassung {revision}",
+      "select": "Fassung wählen",
+      "comment": "Kommentar am Issue",
+      "outdated": "Das ist eine ältere Fassung. Deine Entscheidung gilt für die neueste.",
+      "earlier": "Dieser Plan gehört zu einer früheren Freigabe."
+    },
+    "session": {
+      "title": "Chat mit dem Agenten",
+      "description": "Du kannst den Chat nur in deinem lokalen Netzwerk öffnen, im Programm des Agenten.",
+      "chat": "Chat-ID",
+      "copy": "Chat-ID kopieren",
+      "lastUsed": "Zuletzt verwendet",
+      "branch": "Branch"
     }
   },
   "pageErrors": {
@@ -1582,7 +1617,9 @@
       "users": "Benutzer und Rollen",
       "webhook": "Webhook",
       "workflowFilters": "Workflow-Filter",
-      "guides": "Hilfe und Guides"
+      "guides": "Hilfe und Guides",
+      "prompts": "Prompts",
+      "codingAgent": "Coding-Agent"
     }
   },
   "guides": {
@@ -1944,6 +1981,16 @@
           "title": "Einrichtung fortsetzen",
           "description": "Hier siehst du, was für das erste Repository noch fehlt, und startest den Guide zur Einrichtung erneut."
         }
+      },
+      "prompts": {
+        "kind": {
+          "title": "Aufgabe wählen",
+          "description": "Jede Art von Aufgabe hat ihren eigenen Prompt. Deine Änderung gilt für neue Aufgaben in allen Repositories ohne eigenen Prompt."
+        },
+        "placeholders": {
+          "title": "Platzhalter einfügen",
+          "description": "ezRepo ersetzt sie durch die Daten des freigegebenen Issues. Die Vorschau zeigt das Ergebnis an einem Beispiel."
+        }
       }
     },
     "help": {
@@ -2007,5 +2054,67 @@
       "addMembers": "Benutzer verwalten",
       "addNotifications": "Benachrichtigungen einrichten"
     }
+  },
+  "prompts": {
+    "title": "Prompts für Agenten",
+    "globalDescription": "Diese Texte gelten für neue Aufgaben in allen Repositories ohne eigenen Prompt.",
+    "repositoryDescription": "Ein geänderter Text gilt nur für neue Aufgaben in diesem Repository.",
+    "kind": "Aufgabe",
+    "kinds": {
+      "PLAN": "Plan erstellen",
+      "IMPLEMENT": "Plan umsetzen",
+      "REQUEST_CHANGES": "Änderungen anfordern"
+    },
+    "body": "Prompt",
+    "sources": {
+      "BUILT_IN": "Standardtext von ezRepo",
+      "GLOBAL": "Text für alle Repositories",
+      "REPOSITORY": "Eigener Text dieses Repositories"
+    },
+    "updated": "Geändert von {user} am {date}",
+    "insert": "Platzhalter einfügen",
+    "unknown": "Unbekannte Platzhalter: {names}",
+    "missing": "Der Text muss {names} enthalten.",
+    "preview": "Vorschau",
+    "previewTitle": "Vorschau mit einem Beispiel-Issue",
+    "previewError": "Die Vorschau konnte nicht erstellt werden.",
+    "save": "Prompt speichern",
+    "saved": "Der Prompt wurde gespeichert.",
+    "saveError": "Der Prompt konnte nicht gespeichert werden.",
+    "reset": "Zurücksetzen",
+    "resetConfirm": "Geänderten Text entfernen? Danach gilt wieder der übernommene Text.",
+    "cancel": "Abbrechen"
+  },
+  "codingAgent": {
+    "title": "Coding-Agent",
+    "description": "Der Runner verwendet diesen Agenten und dieses Projekt für KI-Reparaturen und Agenten-Aufgaben.",
+    "agent": "Agent",
+    "agents": {
+      "CLAUDE": "Claude Code",
+      "CODEX": "Codex",
+      "OPENCODE": "OpenCode",
+      "CUSTOM": "Eigenes Skript"
+    },
+    "references": {
+      "OPENCODE": {
+        "label": "OpenChamber-Projekt",
+        "help": "Der Name des Projekts in OpenChamber und in der Runner-Konfiguration."
+      },
+      "CLAUDE": {
+        "label": "Claude-Code-Projekt",
+        "help": "Der Name des Ordners, in dem Claude Code läuft, nicht der Pfad."
+      },
+      "CODEX": {
+        "label": "Codex-Projekt",
+        "help": "Der Name des Ordners, in dem Codex läuft, nicht der Pfad."
+      },
+      "CUSTOM": {
+        "label": "Projekt-Referenz",
+        "help": "Ein Name, den dein eigenes Skript auf dem Runner akzeptiert."
+      }
+    },
+    "invalid": "Verwende Buchstaben, Ziffern, Punkte, Binde- und Unterstriche.",
+    "save": "Agent speichern",
+    "error": "Der Agent konnte nicht gespeichert werden."
   }
 }

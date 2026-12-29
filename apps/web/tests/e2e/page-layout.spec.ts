@@ -261,6 +261,7 @@ const routes: Record<string, { path: string; reportsErrors: boolean }> = {
   'admin/settings/authentication.vue': { path: '/admin/settings/authentication', reportsErrors: true },
   'admin/settings/index.vue': { path: '/admin/settings', reportsErrors: false },
   'admin/settings/mcp.vue': { path: '/admin/settings/mcp', reportsErrors: true },
+  'admin/settings/prompts.vue': { path: '/admin/settings/prompts', reportsErrors: true },
   'admin/settings/runners.vue': { path: '/admin/settings/runners', reportsErrors: true },
   'admin/settings/system.vue': { path: '/admin/settings/system', reportsErrors: true },
   'admin/users.vue': { path: '/admin/users', reportsErrors: true },

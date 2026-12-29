@@ -270,6 +270,12 @@ describe('runner jobs integration', () => {
     expect((await send('/claim', { kinds: ['AI_REPAIR'] })).status).toBe(204);
   });
 
+  it('names no project for an AI repair after the agent was changed', async () => {
+    await createAiRepair();
+    await prisma.repository.updateMany({ data: { codingAgent: 'CODEX' } });
+    expect(await (await send('/claim', { kinds: ['AI_REPAIR'] })).json()).toMatchObject({ codingProjectKey: null });
+  });
+
   it.each([
     [{ headSha: newHead, outcome: 'SUCCEEDED' }, 'CHECKING'],
     [{ errorCode: 'HEAD_CHANGED', outcome: 'FAILED' }, 'CHECKING'],

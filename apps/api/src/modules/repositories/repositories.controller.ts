@@ -31,6 +31,7 @@ import {
 } from 'class-validator';
 
 import { ENV } from '../../config/env.js';
+import { CodingAgent } from '../../generated/prisma/client.js';
 import { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
@@ -71,6 +72,15 @@ export class UpdateRepositoryDto {
   @IsOptional() @IsBoolean() updatesEnabled?: boolean;
   @IsOptional() @IsBoolean() labelsEnabled?: boolean;
   @IsOptional() @IsBoolean() mergesEnabled?: boolean;
+  @IsOptional() @IsBoolean() agentTasksEnabled?: boolean;
+  @ValidateIf((_, value) => value !== undefined)
+  @IsInt()
+  @Min(5)
+  @Max(480)
+  agentTimeLimitMinutes?: number;
+  @ValidateIf((_, value) => value !== undefined)
+  @IsEnum(CodingAgent)
+  codingAgent?: CodingAgent;
   @IsOptional()
   @Matches(/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/)
   codingProjectKey?: string | null;
@@ -102,7 +112,10 @@ class SetRepositoryWebhookSecretDto {
 }
 
 const repositoryFieldSchema = {
+  agentTasksEnabledAt: true,
+  agentTimeLimitMinutes: true,
   aiTimeLimitMinutes: true,
+  codingAgent: true,
   codingProjectKey: true,
   enabled: true,
   id: true,
@@ -439,13 +452,18 @@ export class RepositoriesController {
     @Body() body: UpdateRepositoryDto,
   ): Promise<RepositoryDto> {
     this.assertAdmin(request.user);
-    const { labelsEnabled, mergesEnabled, ...settings } = body;
+    const { agentTasksEnabled, labelsEnabled, mergesEnabled, ...settings } = body;
     const repository = await this.prisma.repository.update({ where: { id }, data: settings });
     const labelsEnabledAt = resolveActivation(repository.labelsEnabledAt, labelsEnabled);
     const mergesEnabledAt = resolveActivation(repository.mergesEnabledAt, mergesEnabled);
-    if (labelsEnabledAt === undefined && mergesEnabledAt === undefined) return RepositoryDto.fromModel(repository);
+    const agentTasksEnabledAt = resolveActivation(repository.agentTasksEnabledAt, agentTasksEnabled);
+    if ([agentTasksEnabledAt, labelsEnabledAt, mergesEnabledAt].every((value) => value === undefined))
+      return RepositoryDto.fromModel(repository);
     return RepositoryDto.fromModel(
-      await this.prisma.repository.update({ data: { labelsEnabledAt, mergesEnabledAt }, where: { id } }),
+      await this.prisma.repository.update({
+        data: { agentTasksEnabledAt, labelsEnabledAt, mergesEnabledAt },
+        where: { id },
+      }),
     );
   }
   /**

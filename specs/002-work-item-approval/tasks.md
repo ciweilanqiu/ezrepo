@@ -112,34 +112,34 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 4.
 
-- [ ] T020 [US4] Verify the assumptions of R5, R5a, and R6 with OpenCode, Claude Code, and Codex in a container and record the result in `specs/002-work-item-approval/research.md`.
+- [x] T020 [US4] Verify the assumptions of R5, R5a, and R6 with OpenCode, Claude Code, and Codex in a container and record the result in `specs/002-work-item-approval/research.md`.
   - Depends on: T001. Requirements: FR-021, FR-023, FR-025.
   - Acceptance: For each agent, a second prompt continues an existing session, including after a restart. The container reaches the model provider, but neither the local network nor ezRepo. The visibility in OpenChamber and the linked branch are documented without private hosts. A gap of OpenCode stops this story until the plan is revised. A gap of another agent postpones only its adapter (T033).
-- [ ] T021 [US4] Add `apps/api/prisma/prompt-template.prisma` with a migration, and defaults, rendering, preview, and permissions in `apps/api/src/modules/prompt-templates/`. Follow `data-model.md` for `PromptTemplate.kind`, `PromptTemplate.scopeKey`, and `PromptTemplate.body`.
+- [x] T021 [US4] Add `apps/api/prisma/prompt-template.prisma` with a migration, and defaults, rendering, preview, and permissions in `apps/api/src/modules/prompt-templates/`. Follow `data-model.md` for `PromptTemplate.kind`, `PromptTemplate.scopeKey`, and `PromptTemplate.body`.
   - Depends on: T001. Requirements: FR-019, FR-020.
   - Acceptance: Tests cover the fallback from repository to global to built-in text, unknown placeholders, placeholders inside an issue, the markers for third-party text, and the permissions for both scopes.
-- [ ] T022 [P] [US4] Add the prompt editor with placeholders, preview, and reset in `apps/web/app/components/modules/prompts/`, for global prompts in `apps/web/app/pages/admin/settings/` and per repository in `apps/web/app/components/modules/repositories/details/`.
+- [x] T022 [P] [US4] Add the prompt editor with placeholders, preview, and reset in `apps/web/app/components/modules/prompts/`, for global prompts in `apps/web/app/pages/admin/settings/` and per repository in `apps/web/app/components/modules/repositories/details/`.
   - Depends on: T021. Requirements: FR-019.
   - Acceptance: Browser tests cover saving, an unknown placeholder, the preview, resetting an override, and a manager without access to global prompts.
-- [ ] T032 [US4] Add the agent selection with a matching label and help text for the project reference in `apps/api/prisma/repository.prisma`, `apps/api/src/modules/repositories/`, `apps/api/src/modules/runners/`, and `apps/web/app/components/modules/repositories/details/`. Follow `data-model.md` for `Repository.codingAgent` and `Repository.codingProjectKey`.
+- [x] T032 [US4] Add the agent selection with a matching label and help text for the project reference in `apps/api/prisma/repository.prisma`, `apps/api/src/modules/repositories/`, `apps/api/src/modules/runners/`, and `apps/web/app/components/modules/repositories/details/`. Follow `data-model.md` for `Repository.codingAgent` and `Repository.codingProjectKey`.
   - Depends on: T014. Requirements: FR-021, FR-025.
   - Acceptance: Existing repositories keep OpenCode. Tests cover every agent, a path as reference, and an AI repair with an unsupported agent. Browser tests show that the label changes with the selection in English and German.
-- [ ] T023 [US4] Create `PLAN` tasks and store plans and sessions in `apps/api/src/modules/work-item-workflow/agent-task.service.ts`, `apps/api/prisma/work-item-plan.prisma`, and `apps/api/prisma/agent-session.prisma` with a migration. Follow `data-model.md` for `Repository.agentTasksEnabledAt`, `Repository.agentTimeLimitMinutes`, `Repository.codingProjectKey`, `WorkItem.approvedTitle`, `WorkItem.approvedBody`, `WorkItem.branchName`, `WorkItemPlan.revision`, `WorkItemPlan.body`, `WorkItemPlan.commentUrl`, and `AgentSession.externalId`.
+- [x] T023 [US4] Create `PLAN` tasks and store plans and sessions in `apps/api/src/modules/work-item-workflow/agent-task.service.ts`, `apps/api/prisma/work-item-plan.prisma`, and `apps/api/prisma/agent-session.prisma` with a migration. Follow `data-model.md` for `Repository.agentTasksEnabledAt`, `Repository.agentTimeLimitMinutes`, `Repository.codingProjectKey`, `WorkItem.approvedTitle`, `WorkItem.approvedBody`, `WorkItem.branchName`, `WorkItemPlan.revision`, `WorkItemPlan.body`, `WorkItemPlan.commentUrl`, and `AgentSession.externalId`.
   - Depends on: T014, T020, T021, T032. Requirements: FR-006, FR-015, FR-018, FR-020, FR-021, FR-022, FR-025.
   - Acceptance: Tests cover the approved text in the task, a missing coding project, an approval before activation, requested changes in the same session, a changed agent that starts a new session, a cancelled task after a changed description, a failure without automatic repetition, and an invalid comment address.
-- [ ] T024 [P] [US4] Show plan, revisions, change requests, chat reference, and agent activation in `apps/web/app/components/modules/inbox/` and `apps/web/app/components/modules/repositories/details/`.
+- [x] T024 [P] [US4] Show plan, revisions, change requests, chat reference, and agent activation in `apps/web/app/components/modules/inbox/` and `apps/web/app/components/modules/repositories/details/`.
   - Depends on: T023. Requirements: FR-003, FR-005, FR-021.
   - Acceptance: Browser tests at 360 and 1440 pixels cover approving a plan, requesting changes with a comment, a failed task with retry, and unsafe Markdown in a plan.
-- [ ] T025 [US4] Add the isolated agent environment in `integrations/n8n/agent/`, with a Compose file, the network allowlist, and a check script.
+- [x] T025 [US4] Add the isolated agent environment in `integrations/n8n/agent/`, with a Compose file, the network allowlist, and a check script.
   - Depends on: T020. Requirements: FR-023.
   - Acceptance: The check script proves that ezRepo, n8n, other local hosts, and provider credentials are not reachable from the shell of the agent, and that a package registry is. It fails if one rule is missing.
-- [ ] T026 [US4] Add the agent workflow in `integrations/n8n/agent.json` and `integrations/n8n/agent.mjs`: worktree, session, time limit, checked result, branch, and comment on the issue. Share the checks with `integrations/n8n/ai-repair.mjs`.
+- [x] T026 [US4] Add the agent workflow in `integrations/n8n/agent.json` and `integrations/n8n/agent.mjs`: worktree, session, time limit, checked result, branch, and comment on the issue. Share the checks with `integrations/n8n/ai-repair.mjs`.
   - Depends on: T023, T025. Requirements: FR-014, FR-021, FR-022, FR-023.
   - Acceptance: Script tests with a scripted model cover a success, a second prompt, a missing session, a foreign session, the time limit, a cancelled task, a changed workflow, a symbolic link, and a repeated comment. A discarded result leaves nothing at the provider.
-- [ ] T033 [US4] Add adapters for Claude Code, Codex, and a custom script in `integrations/n8n/agent.mjs`, and map agent and project reference to a command and a directory in the configuration of the runner.
+- [x] T033 [US4] Add adapters for Claude Code, Codex, and a custom script in `integrations/n8n/agent.mjs`, and map agent and project reference to a command and a directory in the configuration of the runner.
   - Depends on: T026. Requirements: FR-021, FR-023, FR-025.
   - Acceptance: Script tests with a replaced command-line tool cover the first and a second prompt, a missing session, an unknown combination, and the time limit for each agent. No adapter accepts a path or command from ezRepo.
-- [ ] T027 [US4] Document the agent setup, the boundary between agent and runner, and the risks for repository secrets in `docs/guide/automation.md`, and update the runner section in `PLAN.md`.
+- [x] T027 [US4] Document the agent setup, the boundary between agent and runner, and the risks for repository secrets in `docs/guide/automation.md`, and update the runner section in `PLAN.md`.
   - Depends on: T026, T033. Requirements: FR-023.
   - Acceptance: The guide leads from an existing runner to the first plan. It names the remaining access of the agent to its model credential. `pnpm docs:check` passes.
 

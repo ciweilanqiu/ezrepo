@@ -29,7 +29,7 @@ describe('page guides', () => {
 
   it('link to the documentation in all settings', () => {
     const settings = pageGuides.filter(({ key }) => key.startsWith('settings'));
-    expect(settings).toHaveLength(6);
+    expect(settings).toHaveLength(7);
     for (const { key, steps } of settings) {
       expect(
         steps.some(({ docs }) => docs),

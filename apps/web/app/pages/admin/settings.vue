@@ -68,6 +68,11 @@ const tabs = computed(() => [
     to: '/admin/settings/runners',
   },
   {
+    icon: 'i-lucide-message-square-code',
+    label: t('settings.tabs.prompts'),
+    to: '/admin/settings/prompts',
+  },
+  {
     icon: 'i-lucide-settings-2',
     label: t('settings.tabs.system'),
     to: '/admin/settings/system',

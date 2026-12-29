@@ -26,7 +26,7 @@ export const runnerJobInclude = {
   updateRequest: {
     include: {
       items: { orderBy: [{ packageName: 'asc' }, { manifest: 'asc' }, { id: 'asc' }] },
-      repository: { select: { aiTimeLimitMinutes: true, codingProjectKey: true } },
+      repository: { select: { aiTimeLimitMinutes: true, codingAgent: true, codingProjectKey: true } },
     },
   },
 } satisfies Prisma.UpdateJobInclude;
@@ -91,7 +91,8 @@ export class RunnerJobDto {
     const aiRepair = model.kind === UpdateJobKind.AI_REPAIR;
     return {
       branchName: `ezrepo/${model.updateRequestId}`,
-      codingProjectKey: aiRepair ? repository.codingProjectKey : null,
+      // Without a project, the runner refuses the job instead of using a wrong tool.
+      codingProjectKey: aiRepair && repository.codingAgent === 'OPENCODE' ? repository.codingProjectKey : null,
       expectedHeadSha: model.headSha || null,
       id: model.id,
       items: items.map((item) => ({

@@ -6,7 +6,6 @@ import type { Guides, GuideState, SaveGuideState, SetupProgress } from '~/types/
 import type {
   ApiToken,
   ApplicationSettings,
-  AvailableWorkItemDecision,
   BrowserPushStatus,
   CreateApiToken,
   CreatedApiToken,
@@ -28,6 +27,8 @@ import type {
   PackageUpdate,
   PackageUpdateOverview,
   PaginatedResource,
+  PromptTemplate,
+  PromptTemplateKind,
   ProviderAccount,
   ProviderAuthenticationOptions,
   ProviderOAuthAuthorization,
@@ -59,6 +60,7 @@ import type {
   WorkflowRunTrendQuery,
   WorkItem,
   WorkItemComments,
+  WorkItemDecisionKind,
   WorkItemDetail,
   WorkItemFilterOptions,
   WorkItemQuery,
@@ -166,6 +168,16 @@ export function useEzRepoApi() {
       update: (input: UpdateOidcConfig): Promise<AxiosResponse<OidcConfig>> =>
         api.put(apiEndpoints.auth.oidc.config, input),
     },
+    prompts: {
+      list: (repositoryId?: string): Promise<AxiosResponse<PromptTemplate[]>> =>
+        api.get(apiEndpoints.promptTemplates, { params: { repositoryId } }),
+      preview: (kind: PromptTemplateKind, body: string): Promise<AxiosResponse<{ prompt: string }>> =>
+        api.post(`${apiEndpoints.promptTemplates}/preview`, { body, kind }),
+      reset: (kind: PromptTemplateKind, repositoryId?: string): Promise<AxiosResponse<void>> =>
+        api.delete(`${apiEndpoints.promptTemplates}/${kind}`, { params: { repositoryId } }),
+      update: (kind: PromptTemplateKind, body: string, repositoryId?: string): Promise<AxiosResponse<void>> =>
+        api.put(`${apiEndpoints.promptTemplates}/${kind}`, { body }, { params: { repositoryId } }),
+    },
     providerAccounts: {
       authorize: (input: StartProviderOAuth): Promise<AxiosResponse<ProviderOAuthAuthorization>> =>
         api.post(apiEndpoints.providerAccounts.authorize, input),
@@ -239,14 +251,16 @@ export function useEzRepoApi() {
         input: Partial<
           Pick<
             Repository,
+            | 'agentTimeLimitMinutes'
             | 'aiTimeLimitMinutes'
+            | 'codingAgent'
             | 'codingProjectKey'
             | 'enabled'
             | 'issueRetentionDays'
             | 'pullRequestRetentionDays'
             | 'updatesEnabled'
             | 'workflowRunRetentionDays'
-          > & { labelsEnabled: boolean }
+          > & { agentTasksEnabled: boolean; labelsEnabled: boolean; mergesEnabled: boolean }
         >,
       ): Promise<AxiosResponse<Repository>> => api.patch(`${apiEndpoints.repositories}/${id}`, input),
       upsertMembership: (
@@ -300,10 +314,11 @@ export function useEzRepoApi() {
         api.get(`${apiEndpoints.workItems}/${id}/comments`),
       decide: (
         id: string,
-        kind: AvailableWorkItemDecision,
+        kind: WorkItemDecisionKind,
         fingerprint: string,
+        comment?: string,
       ): Promise<AxiosResponse<WorkItemDetail>> =>
-        api.post(`${apiEndpoints.workItems}/${id}/decisions`, { fingerprint, kind }),
+        api.post(`${apiEndpoints.workItems}/${id}/decisions`, { comment, fingerprint, kind }),
       get: (id: string): Promise<AxiosResponse<WorkItemDetail>> => api.get(`${apiEndpoints.workItems}/${id}`),
       list: (query: WorkItemQuery, perPage: number): Promise<AxiosResponse<PaginatedResource<WorkItem>>> =>
         api.get(apiEndpoints.workItems, { params: { ...query, page: 1, perPage } }),

@@ -170,6 +170,7 @@ export class WorkItemsQueryService extends QueryService<
     if (!canDecide) return [];
     const failedState = item.transitions.findLast(({ toState }) => toState === 'FAILED')?.fromState ?? null;
     return availableDecisions.filter((kind) => {
+      if (kind === 'REQUEST_CHANGES' && !item.repository.agentTasksEnabledAt) return false;
       const event = toDecisionEvent(kind, failedState);
       return event && nextWorkItemState(item.kind, item.state, event);
     });

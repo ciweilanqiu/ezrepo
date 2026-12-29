@@ -424,7 +424,8 @@
       "mcp": "MCP access",
       "system": "System",
       "runners": "Runners",
-      "apiTokens": "API tokens"
+      "apiTokens": "API tokens",
+      "prompts": "Prompts"
     },
     "username": "Username",
     "usernameConflict": "This username is already in use.",
@@ -1091,7 +1092,12 @@
       "labelsDescription": "Applies to status changes from now on. The runner needs a token with the permission to update labels.",
       "error": "The setting could not be saved.",
       "merges": "Merge approved pull requests",
-      "mergesDescription": "Applies to approvals from now on. The runner merges only the approved commit after all checks have passed."
+      "mergesDescription": "Applies to approvals from now on. The runner merges only the approved commit after all checks have passed.",
+      "agent": "Let an agent plan approved issues",
+      "agentDescription": "Applies to approvals from now on. The agent runs in an isolated environment, and the runner publishes the plan on its own branch and as a comment on the issue.",
+      "agentProject": "Enter the project under “Coding agent” first. Until then, issues cannot be approved.",
+      "agentTimeLimit": "Time limit per task in minutes",
+      "agentSave": "Save time limit"
     }
   },
   "securityAlerts": {
@@ -1348,13 +1354,11 @@
     "aiRepairBlockers": {
       "ALREADY_ATTEMPTED": "The AI attempt for this update was already used.",
       "NO_PULL_REQUEST": "An AI repair needs a pull request.",
-      "NO_CODING_PROJECT": "An AI repair is not available, because no coding project is linked in the repository settings."
+      "NO_CODING_PROJECT": "An AI repair is not available, because no coding project is linked in the repository settings.",
+      "AGENT_NOT_SUPPORTED": "An AI repair is not available, because it supports only OpenCode. The repository uses another agent."
     },
     "aiSettingsTitle": "AI repair",
     "aiSettingsDescription": "If the repair rules fail, a manager can allow one attempt in the linked coding project.",
-    "codingProject": "Coding project",
-    "codingProjectHint": "Name in the runner configuration",
-    "codingProjectInvalid": "Use letters, digits, periods, hyphens, and underscores.",
     "aiTimeLimit": "Time limit in minutes",
     "saveSettings": "Save AI settings"
   },
@@ -1403,7 +1407,10 @@
       "WITHDRAW": "Withdraw approval",
       "RECONSIDER": "Reconsider",
       "APPROVE_AND_MERGE": "Approve and merge",
-      "RETRY": "Start again"
+      "RETRY": "Start again",
+      "APPROVE_AND_PLAN": "Approve and create plan",
+      "APPROVE_PLAN": "Approve plan",
+      "REQUEST_CHANGES": "Request changes"
     },
     "rejected": "Rejected: {count}",
     "rejectSkipped": "Not rejected because they changed: {count}",
@@ -1426,11 +1433,11 @@
       "REOPENED": "Opened again at the provider",
       "CHECKS_FAILED": "A check failed",
       "CHECKS_MISSING": "No check appeared within an hour",
-      "HEAD_CHANGED": "The pull request has a new commit",
+      "HEAD_CHANGED": "The branch has a new commit",
       "TARGET_CHANGED": "The target branch changed",
       "CONFLICT": "The pull request has conflicts with the target branch",
       "CHECKS_NOT_PASSED": "Not all checks have passed, or a required review is missing",
-      "NO_CHANGE": "The agent changed nothing",
+      "NO_CHANGE": "The agent delivered no result",
       "NOT_ALLOWED": "The runner does not allow this step",
       "SESSION_FAILED": "The chat with the agent failed",
       "TIME_LIMIT": "The time limit was reached",
@@ -1453,7 +1460,11 @@
       "mergeNote": "Your approval applies to this version only. The runner merges it as soon as all checks have passed.",
       "mergeFailed": "The pull request was not merged",
       "failed": "The last step failed",
-      "approvalUnavailable": "Approval is not possible yet"
+      "approvalUnavailable": "Approval is not possible yet",
+      "planNote": "Your approval applies to this version only. An agent creates a plan, and you decide about it afterward. Nothing is implemented yet.",
+      "approvePlanNote": "Your approval applies to this plan only. The agent does not implement it automatically yet.",
+      "agentWaiting": "The plan is waiting for the runner.",
+      "agentWorking": "The agent is working on the plan. If you withdraw the approval, it stops."
     },
     "comments": {
       "title": "Comments",
@@ -1467,7 +1478,31 @@
     "undoError": "This can no longer be undone.",
     "blockers": {
       "DRAFT": "The pull request is a draft. Mark it as ready for review at the provider first.",
-      "NO_CHECKS": "No checks are known for this commit yet. Only pull requests with passed checks are merged."
+      "NO_CHECKS": "No checks are known for this commit yet. Only pull requests with passed checks are merged.",
+      "NO_PROJECT": "No project of a coding agent is set for this repository. A system administrator can add it on the page of the repository."
+    },
+    "changeRequest": {
+      "title": "Request changes",
+      "description": "The agent revises the plan in the same chat.",
+      "label": "What should change?",
+      "cancel": "Cancel",
+      "submit": "Send to agent"
+    },
+    "plan": {
+      "title": "Plan",
+      "revision": "Revision {revision}",
+      "select": "Choose a revision",
+      "comment": "Comment on the issue",
+      "outdated": "This is an older revision. Your decision applies to the newest one.",
+      "earlier": "This plan belongs to an earlier approval."
+    },
+    "session": {
+      "title": "Chat with the agent",
+      "description": "You can open the chat only in your local network, in the program of the agent.",
+      "chat": "Chat ID",
+      "copy": "Copy chat ID",
+      "lastUsed": "Last used",
+      "branch": "Branch"
     }
   },
   "pageErrors": {
@@ -1582,7 +1617,9 @@
       "users": "users and roles",
       "webhook": "webhook",
       "workflowFilters": "workflow filters",
-      "guides": "help and guides"
+      "guides": "help and guides",
+      "prompts": "prompts",
+      "codingAgent": "the coding agent"
     }
   },
   "guides": {
@@ -1944,6 +1981,16 @@
           "title": "Continue the setup",
           "description": "See what the first repository still needs, and start the setup guide again."
         }
+      },
+      "prompts": {
+        "kind": {
+          "title": "Choose a task",
+          "description": "Each kind of task has its own prompt. Your change applies to new tasks in all repositories without their own prompt."
+        },
+        "placeholders": {
+          "title": "Insert placeholders",
+          "description": "ezRepo replaces them with the data of the approved issue. The preview shows the result for an example."
+        }
       }
     },
     "help": {
@@ -2007,5 +2054,67 @@
       "addMembers": "Manage users",
       "addNotifications": "Set up notifications"
     }
+  },
+  "prompts": {
+    "title": "Prompts for agents",
+    "globalDescription": "These texts apply to new tasks in all repositories without their own prompt.",
+    "repositoryDescription": "A changed text applies only to new tasks in this repository.",
+    "kind": "Task",
+    "kinds": {
+      "PLAN": "Create a plan",
+      "IMPLEMENT": "Implement the plan",
+      "REQUEST_CHANGES": "Request changes"
+    },
+    "body": "Prompt",
+    "sources": {
+      "BUILT_IN": "Default text of ezRepo",
+      "GLOBAL": "Text for all repositories",
+      "REPOSITORY": "Own text of this repository"
+    },
+    "updated": "Changed by {user} on {date}",
+    "insert": "Insert a placeholder",
+    "unknown": "Unknown placeholders: {names}",
+    "missing": "The text must contain {names}.",
+    "preview": "Preview",
+    "previewTitle": "Preview with an example issue",
+    "previewError": "The preview could not be created.",
+    "save": "Save prompt",
+    "saved": "The prompt was saved.",
+    "saveError": "The prompt could not be saved.",
+    "reset": "Reset",
+    "resetConfirm": "Remove your changed text? The inherited text applies again.",
+    "cancel": "Cancel"
+  },
+  "codingAgent": {
+    "title": "Coding agent",
+    "description": "The runner uses this agent and project for AI repairs and agent tasks.",
+    "agent": "Agent",
+    "agents": {
+      "CLAUDE": "Claude Code",
+      "CODEX": "Codex",
+      "OPENCODE": "OpenCode",
+      "CUSTOM": "Custom script"
+    },
+    "references": {
+      "OPENCODE": {
+        "label": "OpenChamber project",
+        "help": "The name of the project in OpenChamber and in the runner configuration."
+      },
+      "CLAUDE": {
+        "label": "Claude Code project",
+        "help": "The name of the folder in which Claude Code runs, not its path."
+      },
+      "CODEX": {
+        "label": "Codex project",
+        "help": "The name of the folder in which Codex runs, not its path."
+      },
+      "CUSTOM": {
+        "label": "Project reference",
+        "help": "A name that your own script on the runner accepts."
+      }
+    },
+    "invalid": "Use letters, digits, periods, hyphens, and underscores.",
+    "save": "Save agent",
+    "error": "The agent could not be saved."
   }
 }

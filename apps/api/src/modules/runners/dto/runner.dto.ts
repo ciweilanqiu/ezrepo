@@ -11,7 +11,7 @@ import {
   MinLength,
 } from 'class-validator';
 
-import type { ProviderType, Runner } from '../../../generated/prisma/client.js';
+import { CodingAgent, type ProviderType, type Runner } from '../../../generated/prisma/client.js';
 
 /** Persisted runner with the display data of its assigned repositories. */
 export type RunnerModel = Runner & {
@@ -98,4 +98,6 @@ export class RunnerRepositoryDto {
   @ApiPropertyOptional({ nullable: true }) baseUrl!: string | null;
   @ApiProperty() owner!: string;
   @ApiProperty() name!: string;
+  @ApiProperty({ enum: CodingAgent }) codingAgent!: CodingAgent;
+  @ApiPropertyOptional({ nullable: true, type: String }) codingProjectKey!: string | null;
 }

@@ -30,12 +30,12 @@ System administrators can:
 - pause a repository in the table. It keeps its data but is no longer synchronized
 - change the settings in the tabs on the page of the repository:
 
-| Tab                        | Settings                                                                                                                                                                                           |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **General**                | Keep data for a different time than the [system settings](./settings#system-settings) define, and choose the workflows that ezRepo reads, see [Workflow filters](../repositories#workflow-filters) |
-| **Webhook**                | Receive changes immediately, see [Configure a repository webhook](../provider-webhooks#configure-a-repository-webhook)                                                                             |
-| **Updates and automation** | Allow approved updates and an AI repair, see [Prepare the repository](./package-updates#prepare-the-repository). Set labels and merge approved pull requests, see [Automation](./automation)       |
-| **Members**                | Give users access, see [Members and profile pictures](../repositories#members-and-profile-pictures)                                                                                                |
+| Tab                        | Settings                                                                                                                                                                                                  |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **General**                | Keep data for a different time than the [system settings](./settings#system-settings) define, and choose the workflows that ezRepo reads, see [Workflow filters](../repositories#workflow-filters)        |
+| **Webhook**                | Receive changes immediately, see [Configure a repository webhook](../provider-webhooks#configure-a-repository-webhook)                                                                                    |
+| **Updates and automation** | Allow approved updates and an AI repair, see [Prepare the repository](./package-updates#prepare-the-repository). Choose the agent, and let a runner act on your approvals, see [Automation](./automation) |
+| **Members**                | Give users access, see [Members and profile pictures](../repositories#members-and-profile-pictures)                                                                                                       |
 
 **Refresh provider data** reads the name and address of the repository again. **Fetch workflow runs** starts a
 synchronization.

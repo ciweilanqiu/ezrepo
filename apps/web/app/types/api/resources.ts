@@ -64,6 +64,24 @@ export const workItemStates = [
 
 export type WorkItemState = (typeof workItemStates)[number];
 
+/** Kinds of agent tasks, in the order of the workflow. */
+export const promptTemplateKinds = ['PLAN', 'IMPLEMENT', 'REQUEST_CHANGES'] as const;
+
+export type PromptTemplateKind = (typeof promptTemplateKinds)[number];
+
+/** Prompt of one kind of agent task, for all repositories or for one. */
+export interface PromptTemplate {
+  body: string;
+  /** Text that applies after a reset. */
+  inheritedBody: string;
+  kind: PromptTemplateKind;
+  placeholders: string[];
+  requiredPlaceholders: string[];
+  source: 'BUILT_IN' | 'GLOBAL' | 'REPOSITORY';
+  updatedAt: string | null;
+  updatedByUsername: string | null;
+}
+
 /** Label name for each status. An empty name disables the label. */
 export type StatusLabels = Record<WorkItemState, string>;
 
@@ -264,9 +282,18 @@ export interface UpdateProviderAccount {
   enabled?: boolean;
 }
 
+/** Programs that a runner can use for coding tasks. */
+export const codingAgents = ['OPENCODE', 'CLAUDE', 'CODEX', 'CUSTOM'] as const;
+
+export type CodingAgent = (typeof codingAgents)[number];
+
 /** Tracked repository and its retention settings. */
 export interface Repository {
+  /** Time since which approvals of issues start an agent; null while disabled. */
+  agentTasksEnabledAt: ApiTimestamp | null;
+  agentTimeLimitMinutes: number;
   aiTimeLimitMinutes: number;
+  codingAgent: CodingAgent;
   codingProjectKey: string | null;
   enabled: boolean;
   id: string;
@@ -667,7 +694,7 @@ export interface UpdateJob {
 
 /** Update request with its complete history. */
 export interface UpdateRequestDetail extends UpdateRequest {
-  aiRepairBlocker: 'ALREADY_ATTEMPTED' | 'NO_PULL_REQUEST' | 'NO_CODING_PROJECT' | null;
+  aiRepairBlocker: 'ALREADY_ATTEMPTED' | 'NO_PULL_REQUEST' | 'AGENT_NOT_SUPPORTED' | 'NO_CODING_PROJECT' | null;
   aiTimeLimitMinutes: number;
   canManage: boolean;
   decisions: UpdateDecision[];
@@ -960,13 +987,12 @@ export type WorkItemStateReason =
 export type WorkItemView = 'NEEDS_DECISION' | 'IN_PROGRESS' | 'FINISHED';
 
 /** Decisions that users can make without agent tasks. */
-export type AvailableWorkItemDecision = 'APPROVE' | 'REJECT' | 'WITHDRAW' | 'RECONSIDER' | 'RETRY';
-
-export type WorkItemDecisionKind = AvailableWorkItemDecision | 'APPROVE_PLAN' | 'REQUEST_CHANGES';
+export type WorkItemDecisionKind =
+  'APPROVE' | 'APPROVE_PLAN' | 'REQUEST_CHANGES' | 'REJECT' | 'WITHDRAW' | 'RECONSIDER' | 'RETRY';
 
 /** Entry of the inbox without its full description. */
 export interface WorkItem {
-  decisions: AvailableWorkItemDecision[];
+  decisions: WorkItemDecisionKind[];
   excerpt: string;
   id: string;
   kind: WorkItemKind;
@@ -984,6 +1010,8 @@ export interface WorkItem {
 
 /** Status change; without a decision, it was automatic. */
 export interface WorkItemTransition {
+  /** Requested changes. */
+  comment: string | null;
   createdAt: ApiTimestamp;
   decision: WorkItemDecisionKind | null;
   fromState: WorkItemState | null;
@@ -993,17 +1021,43 @@ export interface WorkItemTransition {
   username: string | null;
 }
 
+/** Plan of an agent. The text is untrusted Markdown. */
+export interface WorkItemPlan {
+  body: string;
+  commentUrl: string;
+  commitSha: string;
+  createdAt: ApiTimestamp;
+  id: string;
+  revision: number;
+}
+
+/** Chat of an agent about an issue. Its address is unknown, because it exists only in the local network. */
+export interface AgentSession {
+  agent: CodingAgent;
+  id: string;
+  lastUsedAt: ApiTimestamp;
+}
+
 /** Entry of the inbox with its content and history. */
 export interface WorkItemDetail extends WorkItem {
-  /** Reason why a pull request cannot be approved while an approval would merge it. */
-  approvalBlocker: 'DRAFT' | 'NO_CHECKS' | null;
+  /** Status of the latest agent task. */
+  agentTaskStatus: 'AVAILABLE' | 'LEASED' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED' | null;
+  /** Reason why an entry cannot be approved while an approval would start an automation. */
+  approvalBlocker: 'DRAFT' | 'NO_CHECKS' | 'NO_PROJECT' | null;
+  /** Branch of the agent for the approved issue. */
+  branchName: string | null;
   /** Identifies the displayed content and is required for decisions. */
   fingerprint: string;
   history: WorkItemTransition[];
   issue: Issue | null;
   /** Whether the runner merges the pull request after an approval and passed checks. */
   mergesAfterApproval: boolean;
+  /** Plans with the newest revision first. */
+  plans: WorkItemPlan[];
+  /** Whether an approval of the issue asks an agent for a plan. */
+  plansAfterApproval: boolean;
   pullRequest: PullRequest | null;
+  session: AgentSession | null;
 }
 
 export interface WorkItemComment {

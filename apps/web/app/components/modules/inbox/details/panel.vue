@@ -42,8 +42,8 @@
             <ModulesInboxDecisionActions
               :deciding="deciding"
               :decisions="item.decisions"
-              :merges="item.mergesAfterApproval"
-              @decide="emit('decide', $event)"
+              :effect="effect"
+              @decide="decide"
             />
             <UButton
               v-if="subject"
@@ -75,13 +75,24 @@
             :title="$t('inbox.details.packageUpdate')"
           />
           <ModulesInboxDetailsChanges v-if="item.pullRequest" :pull-request="item.pullRequest" />
-          <UCard>
-            <template #header>
-              <h3 class="font-semibold">{{ $t('workItems.description') }}</h3>
-            </template>
-            <CommonSafeMarkdown v-if="subject?.body" :source="subject.body" />
-            <p v-else class="text-sm text-muted">{{ $t('workItems.noDescription') }}</p>
-          </UCard>
+          <ModulesInboxDetailsPlan
+            v-if="item.plans.length > 0 && showsPlanFirst"
+            :key="`plan-${item.id}`"
+            :earlier="false"
+            :plans="item.plans"
+          />
+          <ModulesInboxDetailsDescription
+            :key="`description-${item.id}`"
+            :body="subject?.body"
+            :collapsible="item.plans.length > 0 && showsPlanFirst"
+          />
+          <ModulesInboxDetailsPlan
+            v-if="item.plans.length > 0 && !showsPlanFirst"
+            :key="`earlier-plan-${item.id}`"
+            :earlier="item.state === 'NEW'"
+            :plans="item.plans"
+          />
+          <ModulesInboxDetailsSession v-if="item.session" :branch-name="item.branchName" :session="item.session" />
           <ModulesInboxDetailsComments :key="item.id" :id="item.id" />
           <ModulesInboxDetailsHistory :transitions="item.history" />
         </template>
@@ -103,8 +114,14 @@
       data-inbox-action-bar
       :deciding="deciding"
       :decisions="item.decisions"
-      :merges="item.mergesAfterApproval"
-      @decide="emit('decide', $event)"
+      :effect="effect"
+      @decide="decide"
+    />
+    <ModulesInboxDecisionChangeRequest
+      v-model:comment="requestedChanges"
+      v-model:open="requesting"
+      :saving="deciding === 'REQUEST_CHANGES'"
+      @submit="emit('decide', 'REQUEST_CHANGES', $event)"
     />
   </section>
 </template>
@@ -112,7 +129,7 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router';
 
-import type { AvailableWorkItemDecision, WorkItemDetail } from '~/types/api/resources';
+import type { WorkItemDecisionKind, WorkItemDetail } from '~/types/api/resources';
 
 const props = defineProps<{
   /** Moves the focus to the heading once an entry was opened. */
@@ -120,17 +137,42 @@ const props = defineProps<{
   backTo: RouteLocationRaw;
   /** Shows the details as a page of their own with the actions at the lower edge. */
   compact: boolean;
-  deciding: AvailableWorkItemDecision | null;
+  deciding: WorkItemDecisionKind | null;
   item: WorkItemDetail | null;
   loadError: boolean;
   loading: boolean;
   outdated: boolean;
 }>();
-const emit = defineEmits<{ decide: [kind: AvailableWorkItemDecision] }>();
+const emit = defineEmits<{ decide: [kind: WorkItemDecisionKind, comment?: string] }>();
 
 const scroller = useTemplateRef<HTMLElement>('scroller');
 const header = useTemplateRef<{ focus: () => void }>('header');
 const subject = computed(() => props.item?.issue ?? props.item?.pullRequest ?? null);
+const effect = computed(() => {
+  if (props.item?.mergesAfterApproval) return 'MERGE';
+  return props.item?.plansAfterApproval ? 'PLAN' : null;
+});
+/** Before that, the plan belongs to other content or is being revised. */
+const showsPlanFirst = computed(() =>
+  ['PLANNED', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'].includes(props.item?.state ?? ''),
+);
+const requesting = ref(false);
+const requestedChanges = ref('');
+
+/** Ask for the comment before requesting changes. Every other decision needs no further input. */
+function decide(kind: WorkItemDecisionKind): void {
+  if (kind === 'REQUEST_CHANGES') requesting.value = true;
+  else emit('decide', kind);
+}
+
+// A failed request keeps the dialog open. Changed content closes it and keeps the text.
+watch(
+  () => [props.item?.id, props.item?.fingerprint, props.item?.state] as const,
+  ([id], [previousId]) => {
+    requesting.value = false;
+    if (id !== previousId) requestedChanges.value = '';
+  },
+);
 
 // An outdated decision shows the changed content from the top.
 watch(

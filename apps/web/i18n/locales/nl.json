@@ -424,7 +424,8 @@
       "mcp": "MCP-toegang",
       "system": "Systeem",
       "runners": "Runners",
-      "apiTokens": "API-tokens"
+      "apiTokens": "API-tokens",
+      "prompts": "Prompts"
     },
     "username": "Gebruikersnaam",
     "usernameConflict": "Deze gebruikersnaam is al in gebruik.",
@@ -1091,7 +1092,12 @@
       "labelsDescription": "Geldt voor statuswijzigingen vanaf nu. De runner heeft een token nodig met het recht om labels te wijzigen.",
       "error": "De instelling kon niet worden opgeslagen.",
       "merges": "Goedgekeurde pull requests mergen",
-      "mergesDescription": "Geldt voor goedkeuringen vanaf nu. De runner merget alleen de goedgekeurde commit nadat alle controles zijn geslaagd."
+      "mergesDescription": "Geldt voor goedkeuringen vanaf nu. De runner merget alleen de goedgekeurde commit nadat alle controles zijn geslaagd.",
+      "agent": "Goedgekeurde issues door een agent laten plannen",
+      "agentDescription": "Geldt voor goedkeuringen vanaf nu. De agent draait in een geïsoleerde omgeving en de runner publiceert het plan op een eigen branch en als reactie bij de issue.",
+      "agentProject": "Vul eerst het project in onder ‘Coding-agent’. Tot die tijd kunnen issues niet worden goedgekeurd.",
+      "agentTimeLimit": "Tijdslimiet per taak in minuten",
+      "agentSave": "Tijdslimiet opslaan"
     }
   },
   "securityAlerts": {
@@ -1348,13 +1354,11 @@
     "aiRepairBlockers": {
       "ALREADY_ATTEMPTED": "De AI-poging voor deze update is al gebruikt.",
       "NO_PULL_REQUEST": "Een AI-reparatie heeft een pull request nodig.",
-      "NO_CODING_PROJECT": "AI-reparatie is niet beschikbaar, omdat er in de repository-instellingen geen programmeerproject is gekoppeld."
+      "NO_CODING_PROJECT": "AI-reparatie is niet beschikbaar, omdat er in de repository-instellingen geen programmeerproject is gekoppeld.",
+      "AGENT_NOT_SUPPORTED": "Een AI-reparatie is niet beschikbaar, omdat alleen OpenCode wordt ondersteund. De repository gebruikt een andere agent."
     },
     "aiSettingsTitle": "AI-reparatie",
     "aiSettingsDescription": "Als de reparatieregels niet helpen, kan een beheerder één poging in het gekoppelde programmeerproject toestaan.",
-    "codingProject": "Programmeerproject",
-    "codingProjectHint": "Naam in de runnerconfiguratie",
-    "codingProjectInvalid": "Gebruik letters, cijfers, punten, koppeltekens en onderstrepingstekens.",
     "aiTimeLimit": "Tijdslimiet in minuten",
     "saveSettings": "AI-instellingen opslaan"
   },
@@ -1403,7 +1407,10 @@
       "WITHDRAW": "Goedkeuring intrekken",
       "RECONSIDER": "Heroverwegen",
       "APPROVE_AND_MERGE": "Goedkeuren en mergen",
-      "RETRY": "Opnieuw starten"
+      "RETRY": "Opnieuw starten",
+      "APPROVE_AND_PLAN": "Goedkeuren en plan maken",
+      "APPROVE_PLAN": "Plan goedkeuren",
+      "REQUEST_CHANGES": "Wijzigingen vragen"
     },
     "rejected": "Afgewezen: {count}",
     "rejectSkipped": "Niet afgewezen omdat ze zijn gewijzigd: {count}",
@@ -1426,11 +1433,11 @@
       "REOPENED": "Heropend bij de provider",
       "CHECKS_FAILED": "Een controle is mislukt",
       "CHECKS_MISSING": "Er verscheen binnen een uur geen controle",
-      "HEAD_CHANGED": "De pull request heeft een nieuwe commit",
+      "HEAD_CHANGED": "De branch heeft een nieuwe commit",
       "TARGET_CHANGED": "De doelbranch is gewijzigd",
       "CONFLICT": "De pull request heeft conflicten met de doelbranch",
       "CHECKS_NOT_PASSED": "Niet alle controles zijn geslaagd of een vereiste review ontbreekt",
-      "NO_CHANGE": "De agent heeft niets gewijzigd",
+      "NO_CHANGE": "De agent heeft geen resultaat geleverd",
       "NOT_ALLOWED": "De runner staat deze stap niet toe",
       "SESSION_FAILED": "De chat met de agent is mislukt",
       "TIME_LIMIT": "De tijdslimiet is bereikt",
@@ -1453,7 +1460,11 @@
       "mergeNote": "Je goedkeuring geldt alleen voor deze versie. De runner merget die zodra alle controles zijn geslaagd.",
       "mergeFailed": "De pull request is niet gemerged",
       "failed": "De laatste stap is mislukt",
-      "approvalUnavailable": "Goedkeuren is nog niet mogelijk"
+      "approvalUnavailable": "Goedkeuren is nog niet mogelijk",
+      "planNote": "Je goedkeuring geldt alleen voor deze versie. Een agent maakt een plan, waarover je daarna beslist. Er wordt nog niets uitgevoerd.",
+      "approvePlanNote": "Je goedkeuring geldt alleen voor dit plan. De agent voert het nog niet automatisch uit.",
+      "agentWaiting": "Het plan wacht op de runner.",
+      "agentWorking": "De agent werkt aan het plan. Als je de goedkeuring intrekt, stopt hij."
     },
     "comments": {
       "title": "Reacties",
@@ -1467,7 +1478,31 @@
     "undoError": "Dit kan niet meer ongedaan worden gemaakt.",
     "blockers": {
       "DRAFT": "De pull request is een concept. Markeer hem eerst bij de provider als klaar voor review.",
-      "NO_CHECKS": "Voor deze commit zijn nog geen controles bekend. Alleen pull requests met geslaagde controles worden gemerged."
+      "NO_CHECKS": "Voor deze commit zijn nog geen controles bekend. Alleen pull requests met geslaagde controles worden gemerged.",
+      "NO_PROJECT": "Voor deze repository is geen project van een coding-agent ingesteld. Een systeembeheerder kan het toevoegen op de pagina van de repository."
+    },
+    "changeRequest": {
+      "title": "Wijzigingen vragen",
+      "description": "De agent herziet het plan in dezelfde chat.",
+      "label": "Wat moet er veranderen?",
+      "cancel": "Annuleren",
+      "submit": "Naar agent sturen"
+    },
+    "plan": {
+      "title": "Plan",
+      "revision": "Versie {revision}",
+      "select": "Versie kiezen",
+      "comment": "Reactie bij de issue",
+      "outdated": "Dit is een oudere versie. Je beslissing geldt voor de nieuwste.",
+      "earlier": "Dit plan hoort bij een eerdere goedkeuring."
+    },
+    "session": {
+      "title": "Chat met de agent",
+      "description": "Je kunt de chat alleen openen in je lokale netwerk, in het programma van de agent.",
+      "chat": "Chat-ID",
+      "copy": "Chat-ID kopiëren",
+      "lastUsed": "Laatst gebruikt",
+      "branch": "Branch"
     }
   },
   "pageErrors": {
@@ -1582,7 +1617,9 @@
       "users": "gebruikers en rollen",
       "webhook": "webhook",
       "workflowFilters": "workflowfilters",
-      "guides": "hulp en rondleidingen"
+      "guides": "hulp en rondleidingen",
+      "prompts": "prompts",
+      "codingAgent": "de coding-agent"
     }
   },
   "guides": {
@@ -1944,6 +1981,16 @@
           "title": "Installatie voortzetten",
           "description": "Zie wat er nog ontbreekt voor de eerste repository en start de rondleiding opnieuw."
         }
+      },
+      "prompts": {
+        "kind": {
+          "title": "Taak kiezen",
+          "description": "Elk soort taak heeft een eigen prompt. Je wijziging geldt voor nieuwe taken in alle repositories zonder eigen prompt."
+        },
+        "placeholders": {
+          "title": "Placeholders invoegen",
+          "description": "ezRepo vervangt ze door de gegevens van de goedgekeurde issue. Het voorbeeld toont het resultaat."
+        }
       }
     },
     "help": {
@@ -2007,5 +2054,67 @@
       "addMembers": "Gebruikers beheren",
       "addNotifications": "Meldingen instellen"
     }
+  },
+  "prompts": {
+    "title": "Prompts voor agents",
+    "globalDescription": "Deze teksten gelden voor nieuwe taken in alle repositories zonder eigen prompt.",
+    "repositoryDescription": "Een gewijzigde tekst geldt alleen voor nieuwe taken in deze repository.",
+    "kind": "Taak",
+    "kinds": {
+      "PLAN": "Plan maken",
+      "IMPLEMENT": "Plan uitvoeren",
+      "REQUEST_CHANGES": "Wijzigingen vragen"
+    },
+    "body": "Prompt",
+    "sources": {
+      "BUILT_IN": "Standaardtekst van ezRepo",
+      "GLOBAL": "Tekst voor alle repositories",
+      "REPOSITORY": "Eigen tekst van deze repository"
+    },
+    "updated": "Gewijzigd door {user} op {date}",
+    "insert": "Placeholder invoegen",
+    "unknown": "Onbekende placeholders: {names}",
+    "missing": "De tekst moet {names} bevatten.",
+    "preview": "Voorbeeld",
+    "previewTitle": "Voorbeeld met een voorbeeldissue",
+    "previewError": "Het voorbeeld kon niet worden gemaakt.",
+    "save": "Prompt opslaan",
+    "saved": "De prompt is opgeslagen.",
+    "saveError": "De prompt kon niet worden opgeslagen.",
+    "reset": "Herstellen",
+    "resetConfirm": "Gewijzigde tekst verwijderen? Daarna geldt weer de overgenomen tekst.",
+    "cancel": "Annuleren"
+  },
+  "codingAgent": {
+    "title": "Coding-agent",
+    "description": "De runner gebruikt deze agent en dit project voor AI-reparaties en agenttaken.",
+    "agent": "Agent",
+    "agents": {
+      "CLAUDE": "Claude Code",
+      "CODEX": "Codex",
+      "OPENCODE": "OpenCode",
+      "CUSTOM": "Eigen script"
+    },
+    "references": {
+      "OPENCODE": {
+        "label": "OpenChamber-project",
+        "help": "De naam van het project in OpenChamber en in de runnerconfiguratie."
+      },
+      "CLAUDE": {
+        "label": "Claude Code-project",
+        "help": "De naam van de map waarin Claude Code draait, niet het pad."
+      },
+      "CODEX": {
+        "label": "Codex-project",
+        "help": "De naam van de map waarin Codex draait, niet het pad."
+      },
+      "CUSTOM": {
+        "label": "Projectreferentie",
+        "help": "Een naam die je eigen script op de runner accepteert."
+      }
+    },
+    "invalid": "Gebruik letters, cijfers, punten, koppeltekens en onderstrepingstekens.",
+    "save": "Agent opslaan",
+    "error": "De agent kon niet worden opgeslagen."
   }
 }

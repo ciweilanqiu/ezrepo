@@ -4,14 +4,15 @@ import { filterCaslFields } from '@querry-kit/nest/casl';
 import { CaslAction } from '../../../casl/casl-action.js';
 import { CaslSubject } from '../../../casl/casl-subject.js';
 import type { AppAbility } from '../../../casl/types.js';
-import type {
-  ProviderAccount,
-  Repository,
-  RepositoryMembership,
-  RepositorySyncRequest,
-  User,
-  WorkflowFilter,
-  WorkflowRun,
+import {
+  CodingAgent,
+  type ProviderAccount,
+  type Repository,
+  type RepositoryMembership,
+  type RepositorySyncRequest,
+  type User,
+  type WorkflowFilter,
+  type WorkflowRun,
 } from '../../../generated/prisma/client.js';
 
 /** Public provider-account representation that deliberately excludes its access token. */
@@ -95,6 +96,16 @@ export class RepositoryDto {
     nullable: true,
   })
   mergesEnabledAt!: Date | null;
+  @ApiPropertyOptional({
+    description: 'Time since which approvals of issues let the external runner start an agent.',
+    format: 'date-time',
+    nullable: true,
+  })
+  agentTasksEnabledAt!: Date | null;
+  @ApiProperty({ description: 'Maximum duration of an agent task in minutes.', maximum: 480, minimum: 5 })
+  agentTimeLimitMinutes!: number;
+  @ApiProperty({ description: 'Program that the external runner uses for coding tasks.', enum: CodingAgent })
+  codingAgent!: CodingAgent;
   @ApiPropertyOptional({ description: 'Name of the coding project that the external runner uses.', nullable: true })
   codingProjectKey!: string | null;
   @ApiProperty({ description: 'Maximum duration of an AI repair in minutes.', maximum: 240, minimum: 1 })
@@ -136,6 +147,9 @@ export class RepositoryDto {
         updatesEnabled: model.updatesEnabled,
         labelsEnabledAt: model.labelsEnabledAt,
         mergesEnabledAt: model.mergesEnabledAt,
+        agentTasksEnabledAt: model.agentTasksEnabledAt,
+        agentTimeLimitMinutes: model.agentTimeLimitMinutes,
+        codingAgent: model.codingAgent,
         codingProjectKey: model.codingProjectKey,
         aiTimeLimitMinutes: model.aiTimeLimitMinutes,
         workflowRunRetentionDays: model.workflowRunRetentionDays,

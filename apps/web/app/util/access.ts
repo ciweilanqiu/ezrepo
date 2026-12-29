@@ -9,6 +9,7 @@ export type AccessLevel = 'MANAGER' | 'SIGNED_IN' | 'SYSTEM_ADMIN';
 const restrictedPages: Readonly<Record<string, AccessLevel>> = {
   '/admin/providers': 'SYSTEM_ADMIN',
   '/admin/settings/authentication': 'SYSTEM_ADMIN',
+  '/admin/settings/prompts': 'SYSTEM_ADMIN',
   '/admin/settings/runners': 'SYSTEM_ADMIN',
   '/admin/settings/system': 'SYSTEM_ADMIN',
   '/admin/users': 'SYSTEM_ADMIN',

@@ -10,6 +10,10 @@ const timestamp = '2026-09-09T13:05:00.000Z';
 const summaryCounts = { cancelled: 0, failed: 0, skipped: 0, success: 0, unknown: 0 };
 
 export const repository = {
+  agentTasksEnabledAt: null,
+  agentTimeLimitMinutes: 120,
+  codingAgent: 'OPENCODE',
+  codingProjectKey: null,
   enabled: true,
   id: 'repository-1',
   issueRetentionDays: null,
@@ -93,6 +97,26 @@ const updateRequest = {
   updateType: 'PATCH',
 };
 
+/** Built-in prompts, as the API describes them. */
+export const prompts = ['PLAN', 'IMPLEMENT', 'REQUEST_CHANGES'].map((kind) => ({
+  body: `${kind} for issue #{{issue.number}}\n\n{{${kind === 'REQUEST_CHANGES' ? 'feedback' : 'issue.body'}}}`,
+  inheritedBody: `${kind} for issue #{{issue.number}}\n\n{{${kind === 'REQUEST_CHANGES' ? 'feedback' : 'issue.body'}}}`,
+  kind,
+  placeholders: [
+    'issue.number',
+    'issue.title',
+    'issue.body',
+    'issue.url',
+    'repository',
+    'branch',
+    ...(kind === 'REQUEST_CHANGES' ? ['feedback'] : []),
+  ],
+  requiredPlaceholders: kind === 'PLAN' ? ['issue.body'] : kind === 'REQUEST_CHANGES' ? ['feedback'] : [],
+  source: 'BUILT_IN',
+  updatedAt: null,
+  updatedByUsername: null,
+}));
+
 /** Responses that are not an empty page, by path below the API version. */
 const responses: Record<string, unknown> = {
   'api-tokens': [],
@@ -139,6 +163,7 @@ const responses: Record<string, unknown> = {
   'jobs/repository-sync/summary': { failed: 0, idle: 0, pending: 0, running: 0, warning: 0 },
   'mcp-tokens': [],
   'notification-channels/manageable-repositories': [],
+  'prompt-templates': prompts,
   'package-updates/overview': { available: 0, inventories: [], major: 0, managers: [], repositories: 0, security: 0 },
   'pull-requests/pull-request-1': { ...workItemPullRequest.pullRequest, id: 'pull-request-1' },
   'pull-requests/filter-options': { assignees: [], authors: [], labels: [], milestones: [] },

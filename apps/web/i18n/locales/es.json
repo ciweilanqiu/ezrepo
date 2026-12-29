@@ -424,7 +424,8 @@
       "mcp": "Acceso MCP",
       "system": "Sistema",
       "runners": "Runners",
-      "apiTokens": "Tokens de API"
+      "apiTokens": "Tokens de API",
+      "prompts": "Prompts"
     },
     "username": "Nombre de usuario",
     "usernameConflict": "Este nombre de usuario ya está en uso.",
@@ -1091,7 +1092,12 @@
       "labelsDescription": "Se aplica a los cambios de estado a partir de ahora. El runner necesita un token con permiso para cambiar etiquetas.",
       "error": "No se pudo guardar la configuración.",
       "merges": "Fusionar pull requests aprobadas",
-      "mergesDescription": "Se aplica a las aprobaciones a partir de ahora. El runner solo fusiona el commit aprobado cuando se superan todas las comprobaciones."
+      "mergesDescription": "Se aplica a las aprobaciones a partir de ahora. El runner solo fusiona el commit aprobado cuando se superan todas las comprobaciones.",
+      "agent": "Dejar que un agente planifique las issues aprobadas",
+      "agentDescription": "Se aplica a las aprobaciones a partir de ahora. El agente se ejecuta en un entorno aislado y el runner publica el plan en su propia rama y como comentario en la issue.",
+      "agentProject": "Introduce primero el proyecto en «Agente de programación». Hasta entonces, no se pueden aprobar issues.",
+      "agentTimeLimit": "Límite de tiempo por tarea en minutos",
+      "agentSave": "Guardar límite"
     }
   },
   "securityAlerts": {
@@ -1348,13 +1354,11 @@
     "aiRepairBlockers": {
       "ALREADY_ATTEMPTED": "El intento con IA de esta actualización ya se ha utilizado.",
       "NO_PULL_REQUEST": "Una reparación con IA necesita una pull request.",
-      "NO_CODING_PROJECT": "La reparación con IA no está disponible porque no hay ningún proyecto de programación vinculado en la configuración del repositorio."
+      "NO_CODING_PROJECT": "La reparación con IA no está disponible porque no hay ningún proyecto de programación vinculado en la configuración del repositorio.",
+      "AGENT_NOT_SUPPORTED": "La reparación con IA no está disponible porque solo admite OpenCode. El repositorio usa otro agente."
     },
     "aiSettingsTitle": "Reparación con IA",
     "aiSettingsDescription": "Si las reglas de reparación fallan, un gestor puede permitir un intento en el proyecto de programación vinculado.",
-    "codingProject": "Proyecto de programación",
-    "codingProjectHint": "Nombre en la configuración del runner",
-    "codingProjectInvalid": "Usa letras, dígitos, puntos, guiones y guiones bajos.",
     "aiTimeLimit": "Límite de tiempo en minutos",
     "saveSettings": "Guardar ajustes de IA"
   },
@@ -1403,7 +1407,10 @@
       "WITHDRAW": "Retirar aprobación",
       "RECONSIDER": "Reconsiderar",
       "APPROVE_AND_MERGE": "Aprobar y fusionar",
-      "RETRY": "Volver a iniciar"
+      "RETRY": "Volver a iniciar",
+      "APPROVE_AND_PLAN": "Aprobar y crear plan",
+      "APPROVE_PLAN": "Aprobar plan",
+      "REQUEST_CHANGES": "Solicitar cambios"
     },
     "rejected": "Rechazados: {count}",
     "rejectSkipped": "No rechazados porque cambiaron: {count}",
@@ -1426,11 +1433,11 @@
       "REOPENED": "Abierto de nuevo en el proveedor",
       "CHECKS_FAILED": "Una comprobación ha fallado",
       "CHECKS_MISSING": "No apareció ninguna comprobación en una hora",
-      "HEAD_CHANGED": "La pull request tiene un nuevo commit",
+      "HEAD_CHANGED": "La rama tiene un commit nuevo",
       "TARGET_CHANGED": "La rama de destino ha cambiado",
       "CONFLICT": "La pull request tiene conflictos con la rama de destino",
       "CHECKS_NOT_PASSED": "No se han superado todas las comprobaciones o falta una revisión obligatoria",
-      "NO_CHANGE": "El agente no cambió nada",
+      "NO_CHANGE": "El agente no entregó ningún resultado",
       "NOT_ALLOWED": "El runner no permite este paso",
       "SESSION_FAILED": "El chat con el agente ha fallado",
       "TIME_LIMIT": "Se alcanzó el límite de tiempo",
@@ -1453,7 +1460,11 @@
       "mergeNote": "Tu aprobación solo se aplica a esta versión. El runner la fusiona en cuanto se superan todas las comprobaciones.",
       "mergeFailed": "La pull request no se fusionó",
       "failed": "El último paso ha fallado",
-      "approvalUnavailable": "Aún no se puede aprobar"
+      "approvalUnavailable": "Aún no se puede aprobar",
+      "planNote": "Tu aprobación solo se aplica a esta versión. Un agente crea un plan y después decides sobre él. Todavía no se implementa nada.",
+      "approvePlanNote": "Tu aprobación solo se aplica a este plan. El agente todavía no lo implementa automáticamente.",
+      "agentWaiting": "El plan espera al runner.",
+      "agentWorking": "El agente está trabajando en el plan. Si retiras la aprobación, se detiene."
     },
     "comments": {
       "title": "Comentarios",
@@ -1467,7 +1478,31 @@
     "undoError": "Ya no se puede deshacer.",
     "blockers": {
       "DRAFT": "La pull request es un borrador. Márcala primero como lista para revisión en el proveedor.",
-      "NO_CHECKS": "Aún no se conocen comprobaciones para este commit. Solo se fusionan pull requests con comprobaciones superadas."
+      "NO_CHECKS": "Aún no se conocen comprobaciones para este commit. Solo se fusionan pull requests con comprobaciones superadas.",
+      "NO_PROJECT": "Este repositorio no tiene ningún proyecto de un agente de programación. Un administrador del sistema puede añadirlo en la página del repositorio."
+    },
+    "changeRequest": {
+      "title": "Solicitar cambios",
+      "description": "El agente revisa el plan en el mismo chat.",
+      "label": "¿Qué debe cambiar?",
+      "cancel": "Cancelar",
+      "submit": "Enviar al agente"
+    },
+    "plan": {
+      "title": "Plan",
+      "revision": "Versión {revision}",
+      "select": "Elegir una versión",
+      "comment": "Comentario en la issue",
+      "outdated": "Esta es una versión anterior. Tu decisión se aplica a la más reciente.",
+      "earlier": "Este plan pertenece a una aprobación anterior."
+    },
+    "session": {
+      "title": "Chat con el agente",
+      "description": "Solo puedes abrir el chat en tu red local, en el programa del agente.",
+      "chat": "ID del chat",
+      "copy": "Copiar ID del chat",
+      "lastUsed": "Último uso",
+      "branch": "Rama"
     }
   },
   "pageErrors": {
@@ -1582,7 +1617,9 @@
       "users": "usuarios y roles",
       "webhook": "webhook",
       "workflowFilters": "filtros de flujo",
-      "guides": "ayuda y guías"
+      "guides": "ayuda y guías",
+      "prompts": "prompts",
+      "codingAgent": "el agente de programación"
     }
   },
   "guides": {
@@ -1944,6 +1981,16 @@
           "title": "Continuar la configuración",
           "description": "Consulta qué falta para el primer repositorio e inicia de nuevo la guía de configuración."
         }
+      },
+      "prompts": {
+        "kind": {
+          "title": "Elegir una tarea",
+          "description": "Cada tipo de tarea tiene su propio prompt. Tu cambio se aplica a las tareas nuevas de todos los repositorios sin prompt propio."
+        },
+        "placeholders": {
+          "title": "Insertar marcadores",
+          "description": "ezRepo los sustituye por los datos de la issue aprobada. La vista previa muestra el resultado con un ejemplo."
+        }
       }
     },
     "help": {
@@ -2007,5 +2054,67 @@
       "addMembers": "Gestionar usuarios",
       "addNotifications": "Configurar notificaciones"
     }
+  },
+  "prompts": {
+    "title": "Prompts para agentes",
+    "globalDescription": "Estos textos se aplican a las tareas nuevas de todos los repositorios sin prompt propio.",
+    "repositoryDescription": "Un texto modificado solo se aplica a las tareas nuevas de este repositorio.",
+    "kind": "Tarea",
+    "kinds": {
+      "PLAN": "Crear un plan",
+      "IMPLEMENT": "Implementar el plan",
+      "REQUEST_CHANGES": "Solicitar cambios"
+    },
+    "body": "Prompt",
+    "sources": {
+      "BUILT_IN": "Texto predeterminado de ezRepo",
+      "GLOBAL": "Texto para todos los repositorios",
+      "REPOSITORY": "Texto propio de este repositorio"
+    },
+    "updated": "Modificado por {user} el {date}",
+    "insert": "Insertar un marcador",
+    "unknown": "Marcadores desconocidos: {names}",
+    "missing": "El texto debe contener {names}.",
+    "preview": "Vista previa",
+    "previewTitle": "Vista previa con una issue de ejemplo",
+    "previewError": "No se pudo crear la vista previa.",
+    "save": "Guardar prompt",
+    "saved": "Se guardó el prompt.",
+    "saveError": "No se pudo guardar el prompt.",
+    "reset": "Restablecer",
+    "resetConfirm": "¿Eliminar el texto modificado? Se volverá a aplicar el texto heredado.",
+    "cancel": "Cancelar"
+  },
+  "codingAgent": {
+    "title": "Agente de programación",
+    "description": "El runner usa este agente y este proyecto para las reparaciones con IA y las tareas de agente.",
+    "agent": "Agente",
+    "agents": {
+      "CLAUDE": "Claude Code",
+      "CODEX": "Codex",
+      "OPENCODE": "OpenCode",
+      "CUSTOM": "Script propio"
+    },
+    "references": {
+      "OPENCODE": {
+        "label": "Proyecto de OpenChamber",
+        "help": "El nombre del proyecto en OpenChamber y en la configuración del runner."
+      },
+      "CLAUDE": {
+        "label": "Proyecto de Claude Code",
+        "help": "El nombre de la carpeta en la que se ejecuta Claude Code, no la ruta."
+      },
+      "CODEX": {
+        "label": "Proyecto de Codex",
+        "help": "El nombre de la carpeta en la que se ejecuta Codex, no la ruta."
+      },
+      "CUSTOM": {
+        "label": "Referencia del proyecto",
+        "help": "Un nombre que acepte tu propio script en el runner."
+      }
+    },
+    "invalid": "Usa letras, dígitos, puntos, guiones y guiones bajos.",
+    "save": "Guardar agente",
+    "error": "No se pudo guardar el agente."
   }
 }

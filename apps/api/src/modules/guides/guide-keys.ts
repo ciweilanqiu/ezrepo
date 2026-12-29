@@ -27,6 +27,7 @@ export const guideAccess: Readonly<Record<string, GuideAccess>> = {
   'settings-api-tokens': 'SIGNED_IN',
   'settings-authentication': 'SYSTEM_ADMIN',
   'settings-mcp': 'SIGNED_IN',
+  'settings-prompts': 'SYSTEM_ADMIN',
   'settings-runners': 'SYSTEM_ADMIN',
   'settings-system': 'SYSTEM_ADMIN',
   setup: 'SYSTEM_ADMIN',

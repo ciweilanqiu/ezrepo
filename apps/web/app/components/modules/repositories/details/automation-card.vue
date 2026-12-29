@@ -32,6 +32,32 @@
       :model-value="repository.mergesEnabledAt !== null"
       @update:model-value="save('mergesEnabled', $event)"
     />
+    <USwitch
+      :description="$t('repositoryDetails.automation.agentDescription')"
+      :disabled="saving !== null"
+      :label="$t('repositoryDetails.automation.agent')"
+      :loading="saving === 'agentTasksEnabled'"
+      :model-value="repository.agentTasksEnabledAt !== null"
+      @update:model-value="save('agentTasksEnabled', $event)"
+    />
+    <template v-if="repository.agentTasksEnabledAt">
+      <p v-if="!repository.codingProjectKey" class="text-sm text-warning">
+        {{ $t('repositoryDetails.automation.agentProject') }}
+      </p>
+      <form class="flex flex-wrap items-end gap-2" @submit.prevent="save('agentTimeLimitMinutes', agentTimeLimit)">
+        <UFormField name="agentTimeLimitMinutes" :label="$t('repositoryDetails.automation.agentTimeLimit')">
+          <UInputNumber v-model="agentTimeLimit" :disabled="saving !== null" :max="480" :min="5" />
+        </UFormField>
+        <UButton
+          color="neutral"
+          type="submit"
+          variant="soft"
+          :disabled="saving !== null || agentTimeLimit === repository.agentTimeLimitMinutes"
+          :label="$t('repositoryDetails.automation.agentSave')"
+          :loading="saving === 'agentTimeLimitMinutes'"
+        />
+      </form>
+    </template>
   </UCard>
 </template>
 
@@ -42,20 +68,27 @@ import type { Repository } from '~/types/api/resources';
 const props = defineProps<{ repository: Repository }>();
 const emit = defineEmits<{ updated: [repository: Repository] }>();
 
-type Automation = 'labelsEnabled' | 'mergesEnabled';
+type Automation = 'agentTasksEnabled' | 'agentTimeLimitMinutes' | 'labelsEnabled' | 'mergesEnabled';
 
 const api = useEzRepoApi();
 const saving = ref<Automation | null>(null);
 const saveError = ref(false);
+const agentTimeLimit = ref(props.repository.agentTimeLimitMinutes);
 
 /** Let the runner act on later decisions and status changes, or stop it. */
-async function save(automation: Automation, enabled: boolean): Promise<void> {
+async function save(automation: Automation, value: boolean | number): Promise<void> {
   saving.value = automation;
   saveError.value = false;
   try {
-    const { data } = await api.repositories.update(props.repository.id, { [automation]: enabled });
-    const { labelsEnabledAt, mergesEnabledAt } = data;
-    emit('updated', { ...props.repository, labelsEnabledAt, mergesEnabledAt });
+    const { data } = await api.repositories.update(props.repository.id, { [automation]: value });
+    const { agentTasksEnabledAt, agentTimeLimitMinutes, labelsEnabledAt, mergesEnabledAt } = data;
+    emit('updated', {
+      ...props.repository,
+      agentTasksEnabledAt,
+      agentTimeLimitMinutes,
+      labelsEnabledAt,
+      mergesEnabledAt,
+    });
   } catch {
     saveError.value = true;
   } finally {

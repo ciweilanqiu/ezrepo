@@ -9,6 +9,9 @@ const emptyPage = {
 
 const repository = {
   aiTimeLimitMinutes: 30,
+  agentTasksEnabledAt: null,
+  agentTimeLimitMinutes: 120,
+  codingAgent: 'OPENCODE',
   codingProjectKey: null,
   enabled: true,
   id: 'repository-1',
@@ -185,7 +188,7 @@ test('updates repository-specific retention overrides', async ({ page }, testInf
   await page.getByRole('spinbutton', { name: 'Workflow-run retention (days)' }).fill('');
   await page.getByRole('spinbutton', { name: 'Closed issue retention (days)' }).fill('21');
   await page.getByRole('spinbutton', { name: 'Closed pull request retention (days)' }).fill('45');
-  const saveButton = page.getByRole('button', { name: 'Save' });
+  const saveButton = page.getByRole('button', { exact: true, name: 'Save' });
   await saveButton.click();
   await expect(saveButton).toBeDisabled();
   await page.screenshot({ path: testInfo.outputPath('repository-retention-saving.png'), fullPage: true });
@@ -227,15 +230,72 @@ test('turns on package updates and names the remaining obstacle', async ({ page 
   await expect(page.getByText('No runner is assigned.')).toBeVisible();
 
   const save = page.getByRole('button', { name: 'Save AI settings' });
-  await page.getByLabel('Coding project').fill('../ezrepo');
-  await expect(page.getByText(/Use letters, digits/)).toBeVisible();
   await expect(save).toBeDisabled();
-  await page.getByLabel('Coding project').fill('ezrepo');
+  await page.getByLabel('Time limit in minutes').fill('45');
+  await page.getByLabel('Time limit in minutes').blur();
   await page.screenshot({ fullPage: true, path: testInfo.outputPath('repository-updates.png') });
   await save.click();
   await expect(save).toBeDisabled();
-  expect(changes).toEqual([{ updatesEnabled: true }, { aiTimeLimitMinutes: 30, codingProjectKey: 'ezrepo' }]);
+  expect(changes).toEqual([{ updatesEnabled: true }, { aiTimeLimitMinutes: 45 }]);
 });
+
+for (const { agent, custom, help, label, language, project, save, texts } of [
+  {
+    agent: 'Agent',
+    custom: 'Custom script',
+    help: /name of the folder in which Claude Code runs/u,
+    label: 'OpenChamber project',
+    language: 'en',
+    project: 'Claude Code project',
+    save: 'Save agent',
+    texts: ['Codex project', 'Project reference'],
+  },
+  {
+    agent: 'Agent',
+    custom: 'Eigenes Skript',
+    help: /Name des Ordners, in dem Claude Code läuft/u,
+    label: 'OpenChamber-Projekt',
+    language: 'de',
+    project: 'Claude-Code-Projekt',
+    save: 'Agent speichern',
+    texts: ['Codex-Projekt', 'Projekt-Referenz'],
+  },
+]) {
+  test(`changes the label of the project with the agent in ${language}`, async ({ baseURL, page }, testInfo) => {
+    const changes: unknown[] = [];
+    await mockViewerShell(page, 'SYSTEM_ADMIN');
+    await page.context().addCookies([{ name: 'ezrepo-locale', url: baseURL!, value: language }]);
+    await page.route('**/api/v1/repositories/repository-1', (route) => {
+      if (route.request().method() === 'PATCH') changes.push(route.request().postDataJSON());
+      return route.fulfill({ json: repository });
+    });
+    await page.goto('/repositories/repository-1/automation');
+    const select = page.getByRole('combobox', { exact: true, name: agent });
+    const choose = async (name: string) => {
+      await select.click();
+      await page.getByRole('option', { exact: true, name }).click();
+    };
+    await expect(page.getByLabel(label)).toHaveValue('');
+    await choose('Codex');
+    await expect(page.getByLabel(texts[0]!)).toBeVisible();
+    await choose(custom);
+    await expect(page.getByLabel(texts[1]!)).toBeVisible();
+    await choose('Claude Code');
+    await expect(page.getByText(help)).toBeVisible();
+    const button = page.getByRole('button', { name: save });
+    await page.getByLabel(project).fill('/srv/ezrepo');
+    await expect(button).toBeDisabled();
+    await page.getByLabel(project).fill('ezrepo');
+    for (const width of [360, 768, 1440]) {
+      await page.setViewportSize({ height: 700, width });
+      await button.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: testInfo.outputPath(`agent-${language}-${width}.png`) });
+    }
+    await button.click();
+    await expect(button).toBeDisabled();
+    expect(changes).toEqual([{ codingAgent: 'CLAUDE', codingProjectKey: 'ezrepo' }]);
+  });
+}
 
 test('turns on status labels and keeps the switch off after an error', async ({ page }, testInfo) => {
   const changes: unknown[] = [];
@@ -284,6 +344,38 @@ test('turns on merges of approved pull requests', async ({ page }, testInfo) => 
     await expect(merges).toBeInViewport();
     await page.screenshot({ path: testInfo.outputPath(`merges-${width}.png`) });
   }
+});
+
+test('turns on agent tasks and changes their time limit', async ({ page }, testInfo) => {
+  const changes: unknown[] = [];
+  let stored: object = repository;
+  await mockViewerShell(page, 'SYSTEM_ADMIN');
+  await page.route('**/api/v1/repositories/repository-1', (route) => {
+    if (route.request().method() !== 'PATCH') return route.fulfill({ json: stored });
+    const input = route.request().postDataJSON() as { agentTasksEnabled?: boolean; agentTimeLimitMinutes?: number };
+    changes.push(input);
+    stored = {
+      ...stored,
+      ...(input.agentTasksEnabled && { agentTasksEnabledAt: '2026-12-29T08:00:00.000Z' }),
+      ...(input.agentTimeLimitMinutes && { agentTimeLimitMinutes: input.agentTimeLimitMinutes }),
+    };
+    return route.fulfill({ json: stored });
+  });
+  await page.goto('/repositories/repository-1/automation');
+  await page.getByRole('switch', { name: 'Let an agent plan approved issues' }).click();
+  await expect(page.getByText(/Enter the project under “Coding agent” first/u)).toBeVisible();
+  const save = page.getByRole('button', { name: 'Save time limit' });
+  await expect(save).toBeDisabled();
+  await page.getByLabel('Time limit per task in minutes').fill('60');
+  await page.getByLabel('Time limit per task in minutes').blur();
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ height: 800, width });
+    await save.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath(`agent-tasks-${width}.png`) });
+  }
+  await save.click();
+  await expect(save).toBeDisabled();
+  expect(changes).toEqual([{ agentTasksEnabled: true }, { agentTimeLimitMinutes: 60 }]);
 });
 
 test('shows the permission error without loading repository activity', async ({ page }) => {

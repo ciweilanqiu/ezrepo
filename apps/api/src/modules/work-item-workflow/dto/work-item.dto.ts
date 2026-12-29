@@ -1,17 +1,33 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsUUID, Matches } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  ArrayUnique,
+  IsArray,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 import {
+  CodingAgent,
   type Prisma,
   WorkItemDecisionKind,
   WorkItemKind,
   WorkItemState,
   WorkItemStateReason,
+  WorkItemTaskKind,
+  WorkItemTaskStatus,
 } from '../../../generated/prisma/client.js';
 import { IssueDto, PullRequestDto, workItemInclude } from '../../work-items/dto.js';
 import { createMarkdownExcerpt } from '../markdown-excerpt.js';
 import { type ApprovalBlocker, approvalBlockers } from '../work-item-approval.js';
-import { fingerprintWorkItem } from '../work-item-fingerprint.js';
+import { fingerprintDisplayed } from '../work-item-fingerprint.js';
 import { lastFailure } from '../work-item-state.js';
 
 const subjectSelect = { body: true, number: true, providerCreatedAt: true, title: true } as const;
@@ -20,15 +36,32 @@ const subjectSelect = { body: true, number: true, providerCreatedAt: true, title
 export const workItemListInclude = {
   issue: { select: subjectSelect },
   pullRequest: { select: subjectSelect },
-  repository: { select: { enabled: true, name: true, owner: true } },
+  repository: { select: { agentTasksEnabledAt: true, enabled: true, name: true, owner: true } },
   transitions: lastFailure,
 } satisfies Prisma.WorkItemInclude;
 
 /** Relations required to describe an item with its content and history. */
 export const workItemDetailInclude = {
+  agentSession: true,
   issue: { include: workItemInclude },
   pullRequest: { include: workItemInclude },
-  repository: { select: { enabled: true, mergesEnabledAt: true, name: true, owner: true } },
+  plans: { orderBy: { revision: 'desc' } },
+  repository: {
+    select: {
+      agentTasksEnabledAt: true,
+      codingProjectKey: true,
+      enabled: true,
+      mergesEnabledAt: true,
+      name: true,
+      owner: true,
+    },
+  },
+  tasks: {
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    select: { status: true },
+    take: 1,
+    where: { kind: { in: [WorkItemTaskKind.PLAN, WorkItemTaskKind.IMPLEMENT] } },
+  },
   transitions: { include: { decision: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
 } satisfies Prisma.WorkItemInclude;
 
@@ -38,16 +71,18 @@ export type WorkItemListModel = Prisma.WorkItemGetPayload<{ include: typeof work
 /** Persisted item with the relations of `workItemDetailInclude`. */
 export type WorkItemDetailModel = Prisma.WorkItemGetPayload<{ include: typeof workItemDetailInclude }>;
 
-/** Decisions that are available without agent tasks. */
+/** Decisions that users can make in the inbox. */
 export const availableDecisions = [
   WorkItemDecisionKind.APPROVE,
+  WorkItemDecisionKind.APPROVE_PLAN,
+  WorkItemDecisionKind.REQUEST_CHANGES,
   WorkItemDecisionKind.REJECT,
   WorkItemDecisionKind.WITHDRAW,
   WorkItemDecisionKind.RECONSIDER,
   WorkItemDecisionKind.RETRY,
 ] as const;
 
-/** Decision that is available without agent tasks. */
+/** Decision that users can make in the inbox. */
 export type AvailableDecision = (typeof availableDecisions)[number];
 
 /** Decision about exactly the content that the user has seen. */
@@ -59,6 +94,14 @@ export class DecideWorkItemDto {
   @ApiProperty({ description: 'Fingerprint of the displayed content.', example: 'a'.repeat(64) })
   @Matches(/^[0-9a-f]{64}$/)
   fingerprint!: string;
+
+  @ApiPropertyOptional({ description: 'Required exactly for REQUEST_CHANGES.', maxLength: 10_000 })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(1)
+  @MaxLength(10_000)
+  comment?: string;
 }
 
 /** Items that are rejected together. */
@@ -100,6 +143,8 @@ export class WorkItemTransitionDto {
   reason!: WorkItemStateReason | null;
   @ApiPropertyOptional({ description: 'Null for automatic changes.', enum: WorkItemDecisionKind, nullable: true })
   decision!: WorkItemDecisionKind | null;
+  @ApiPropertyOptional({ description: 'Comment of a change request.', nullable: true, type: String })
+  comment!: string | null;
   @ApiPropertyOptional({ description: 'User who decided.', nullable: true, type: String }) username!: string | null;
 }
 
@@ -155,6 +200,23 @@ export class WorkItemDto {
   }
 }
 
+/** Plan of an agent. Its text is untrusted Markdown. */
+export class WorkItemPlanDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({ format: 'date-time' }) createdAt!: Date;
+  @ApiProperty() revision!: number;
+  @ApiProperty() body!: string;
+  @ApiProperty() commitSha!: string;
+  @ApiProperty({ description: 'Comment on the issue with the same plan.', format: 'uri' }) commentUrl!: string;
+}
+
+/** Chat of an agent about an issue. */
+export class AgentSessionDto {
+  @ApiProperty({ enum: CodingAgent }) agent!: CodingAgent;
+  @ApiProperty({ description: 'Identifier of the chat in the program of the agent.' }) id!: string;
+  @ApiProperty({ format: 'date-time' }) lastUsedAt!: Date;
+}
+
 /** Item with its full content and history. */
 export class WorkItemDetailDto extends WorkItemDto {
   @ApiProperty({ description: 'Fingerprint of the displayed content, required for decisions.' }) fingerprint!: string;
@@ -162,8 +224,17 @@ export class WorkItemDetailDto extends WorkItemDto {
   @ApiPropertyOptional({ nullable: true, type: PullRequestDto }) pullRequest!: PullRequestDto | null;
   @ApiProperty({ description: 'Whether the runner merges the pull request after an approval and passed checks.' })
   mergesAfterApproval!: boolean;
+  @ApiProperty({ description: 'Whether an approval of the issue asks an agent for a plan.' })
+  plansAfterApproval!: boolean;
+  @ApiProperty({ description: 'Plans with the newest revision first.', type: [WorkItemPlanDto] })
+  plans!: WorkItemPlanDto[];
+  @ApiPropertyOptional({ nullable: true, type: AgentSessionDto }) session!: AgentSessionDto | null;
+  @ApiPropertyOptional({ description: 'Branch of the agent for the approved issue.', nullable: true, type: String })
+  branchName!: string | null;
+  @ApiPropertyOptional({ description: 'Status of the latest agent task.', enum: WorkItemTaskStatus, nullable: true })
+  agentTaskStatus!: WorkItemTaskStatus | null;
   @ApiPropertyOptional({
-    description: 'Reason why the pull request cannot be approved at the moment.',
+    description: 'Reason why the item cannot be approved at the moment.',
     enum: approvalBlockers,
     nullable: true,
   })
@@ -175,7 +246,7 @@ export class WorkItemDetailDto extends WorkItemDto {
    *
    * @param model - Persisted item with its content and history.
    * @param decisions - Decisions that the caller can make now.
-   * @param approvalBlocker - Reason why the pull request cannot be approved, or null.
+   * @param approvalBlocker - Reason why the item cannot be approved, or null.
    * @returns The public representation with the full description.
    * @throws Error - The item has neither an issue nor a pull request.
    */
@@ -186,9 +257,12 @@ export class WorkItemDetailDto extends WorkItemDto {
   ): WorkItemDetailDto {
     return {
       ...WorkItemDto.fromModel(model, decisions),
+      agentTaskStatus: model.tasks[0]?.status ?? null,
       approvalBlocker,
-      fingerprint: fingerprintWorkItem(model),
+      branchName: model.branchName,
+      fingerprint: fingerprintDisplayed(model),
       history: model.transitions.map((transition) => ({
+        comment: transition.decision?.comment ?? null,
         createdAt: transition.createdAt,
         decision: transition.decision?.kind ?? null,
         fromState: transition.fromState,
@@ -200,7 +274,21 @@ export class WorkItemDetailDto extends WorkItemDto {
       issue: model.issue && IssueDto.fromModel(model.issue, true),
       mergesAfterApproval:
         model.pullRequest !== null && !model.updateRequestId && model.repository.mergesEnabledAt !== null,
+      plans: model.plans.map(({ body, commentUrl, commitSha, createdAt, id, revision }) => ({
+        body,
+        commentUrl,
+        commitSha,
+        createdAt,
+        id,
+        revision,
+      })),
+      plansAfterApproval: model.issue !== null && model.repository.agentTasksEnabledAt !== null,
       pullRequest: model.pullRequest && PullRequestDto.fromModel(model.pullRequest, true),
+      session: model.agentSession && {
+        agent: model.agentSession.agent,
+        id: model.agentSession.externalId,
+        lastUsedAt: model.agentSession.lastUsedAt,
+      },
     };
   }
 }

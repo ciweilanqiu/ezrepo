@@ -24,3 +24,6 @@ apps/api/src/generated/
 # Logs and operating system files
 *.log
 .DS_Store
+
+# Secrets of the runner
+integrations/n8n/**/*.env

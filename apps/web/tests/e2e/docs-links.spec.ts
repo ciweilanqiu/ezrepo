@@ -11,6 +11,7 @@ const areasByPage: Record<string, Partial<Record<DocsArea, string>>> = {
   '/admin/settings/api-tokens': { apiTokens: 'API tokens' },
   '/admin/settings/authentication': { singleSignOn: 'single sign-on' },
   '/admin/settings/mcp': { mcpTokens: 'MCP access' },
+  '/admin/settings/prompts': { prompts: 'prompts' },
   '/admin/settings/runners': { runners: 'runners' },
   '/admin/settings/system': { statusLabels: 'status labels', systemSettings: 'system settings' },
   '/admin/users': { users: 'users and roles' },
@@ -18,6 +19,7 @@ const areasByPage: Record<string, Partial<Record<DocsArea, string>>> = {
   '/repositories/repository-1/automation': {
     aiRepair: 'AI repair',
     automation: 'automation',
+    codingAgent: 'the coding agent',
     packageUpdates: 'package updates',
   },
   '/repositories/repository-1/members': { members: 'repository members' },

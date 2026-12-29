@@ -24,12 +24,15 @@ export function createItem(id: string, overrides: Record<string, unknown> = {}) 
     url: `https://github.test/example/shop/issues/${number}`,
   };
   return {
+    agentTaskStatus: null as string | null,
     approvalBlocker: null as string | null,
+    branchName: null as string | null,
     decisions: ['APPROVE', 'REJECT'],
     excerpt: `Problem Description of ${title}`,
     fingerprint: number.padEnd(64, 'a'),
     history: [
       {
+        comment: null as string | null,
         createdAt: '2026-12-28T10:00:00.000Z',
         decision: null,
         fromState: null,
@@ -43,6 +46,8 @@ export function createItem(id: string, overrides: Record<string, unknown> = {}) 
     issue: kind === 'ISSUE' ? { ...base, milestone: 'v2' } : null,
     kind,
     mergesAfterApproval: false,
+    plans: [] as object[],
+    plansAfterApproval: false,
     number,
     providerCreatedAt: '2026-12-28T10:00:00.000Z',
     pullRequest:
@@ -60,6 +65,7 @@ export function createItem(id: string, overrides: Record<string, unknown> = {}) 
     repositoryId: 'repository-1',
     repositoryName: 'shop',
     repositoryOwner: 'example',
+    session: null as object | null,
     state: 'NEW',
     stateChangedAt: '2026-12-28T10:00:00.000Z',
     stateReason: 'FOUND' as string | null,
@@ -150,19 +156,26 @@ export async function mockInbox(page: Page, items: Item[], role = 'MANAGER'): Pr
     }),
   );
   await page.route(/\/api\/v1\/work-items\/item-\d+\/decisions$/, (route) => {
-    const { fingerprint, kind } = route.request().postDataJSON() as { fingerprint: string; kind: string };
+    const { comment, fingerprint, kind } = route.request().postDataJSON() as {
+      comment?: string;
+      fingerprint: string;
+      kind: string;
+    };
     const item = items.find(({ id }) => route.request().url().includes(`/${id}/`))!;
     if (fingerprint !== item.fingerprint) return route.fulfill({ json: {}, status: 409 });
     const [state, decisions] = {
       APPROVE: ['APPROVED', ['WITHDRAW']],
+      APPROVE_PLAN: ['IN_PROGRESS', ['WITHDRAW']],
       RECONSIDER: ['NEW', ['APPROVE', 'REJECT']],
       REJECT: ['REJECTED', ['RECONSIDER']],
+      REQUEST_CHANGES: ['APPROVED', ['WITHDRAW']],
       RETRY: ['APPROVED', ['WITHDRAW']],
       WITHDRAW: ['NEW', ['APPROVE', 'REJECT']],
     }[kind] as [string, string[]];
     const transition = { ...item.history[0]!, fromState: item.state, toState: state };
     item.history.push({
       ...transition,
+      comment: comment ?? null,
       decision: kind,
       id: `${kind}-${item.history.length}`,
       username: 'tobi',

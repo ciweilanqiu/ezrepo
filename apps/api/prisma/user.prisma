@@ -24,6 +24,7 @@ model User {
   oidcSessionExchanges            OidcSessionExchange[]
   updateDecisions                 UpdateDecision[]
   workItemDecisions               WorkItemDecision[]
+  promptTemplates                 PromptTemplate[]
   guideStates                     UserGuideState[]
 
   @@unique([oidcIssuer, oidcSubject])

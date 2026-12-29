@@ -14,22 +14,13 @@
       variant="subtle"
       :title="$t('updateRequests.settingsError')"
     />
-    <div class="grid gap-4 sm:grid-cols-2">
-      <UFormField
-        :error="keyValid ? undefined : $t('updateRequests.codingProjectInvalid')"
-        :hint="$t('updateRequests.codingProjectHint')"
-        :label="$t('updateRequests.codingProject')"
-      >
-        <UInput v-model.trim="codingProjectKey" class="w-full" :maxlength="100" />
-      </UFormField>
-      <UFormField :label="$t('updateRequests.aiTimeLimit')">
-        <UInputNumber v-model="aiTimeLimitMinutes" class="w-full" :max="240" :min="1" />
-      </UFormField>
-    </div>
+    <UFormField :label="$t('updateRequests.aiTimeLimit')">
+      <UInputNumber v-model="aiTimeLimitMinutes" class="w-full sm:max-w-xs" :max="240" :min="1" />
+    </UFormField>
     <UButton
       icon="i-lucide-save"
       type="submit"
-      :disabled="!changed || !keyValid"
+      :disabled="!changed"
       :label="$t('updateRequests.saveSettings')"
       :loading="saving"
     />
@@ -44,19 +35,14 @@ const props = defineProps<{ repository: Repository }>();
 const emit = defineEmits<{ updated: [repository: Repository] }>();
 
 const api = useEzRepoApi();
-const codingProjectKey = ref(props.repository.codingProjectKey ?? '');
 const aiTimeLimitMinutes = ref(props.repository.aiTimeLimitMinutes);
 const saving = ref(false);
 const saveError = ref(false);
-const keyValid = computed(() => /^(?:[A-Za-z0-9][A-Za-z0-9._-]*)?$/.test(codingProjectKey.value));
-const changed = computed(
-  () =>
-    codingProjectKey.value !== (props.repository.codingProjectKey ?? '') ||
-    aiTimeLimitMinutes.value !== props.repository.aiTimeLimitMinutes,
-);
+const changed = computed(() => aiTimeLimitMinutes.value !== props.repository.aiTimeLimitMinutes);
 
+/** Store the time limit of an AI repair. */
 async function save(): Promise<void> {
-  const input = { aiTimeLimitMinutes: aiTimeLimitMinutes.value, codingProjectKey: codingProjectKey.value || null };
+  const input = { aiTimeLimitMinutes: aiTimeLimitMinutes.value };
   saving.value = true;
   saveError.value = false;
   try {

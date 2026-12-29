@@ -68,9 +68,12 @@ A `LABEL` task that is still waiting is replaced by a newer one for the same ite
 - `RETRY` creates a new decision and therefore a new task. It needs unchanged approved content. After a linked pull request was closed without a merge, it returns the issue to `IN_PROGRESS`.
 - `stateReason` keeps the cause, for example `CONTENT_CHANGED`, `CHECKS_FAILED`, `TIME_LIMIT`, or `NOT_ALLOWED`.
 - An approval creates a `PLAN` or `MERGE` task only if the matching automation is enabled at the time of the decision. Enabling it later creates no tasks for earlier decisions.
+- The branch is `ezrepo/issue-<number>-<first 8 characters of the approving decision>`. Every approval of an issue gets a new branch, and requested changes and retries keep it.
+- `RETRY` of a failed plan repeats the last approval or change request, including its comment.
+- While agent tasks are enabled, an issue cannot be approved without a `codingProjectKey` (`NO_PROJECT`). `REQUEST_CHANGES` needs enabled agent tasks.
 - A `MERGE` task becomes available only after all checks of `approvedHeadSha` pass, evaluated as in feature 001.
 
-The fingerprint is a SHA-256 hash of the title and description for an issue, and of the head commit and target branch for a pull request. If a provider does not report the head commit, the time of its last update is used instead.
+The fingerprint is a SHA-256 hash of the title and description for an issue, and of the head commit and target branch for a pull request. While an issue is `PLANNED`, the fingerprint of a decision also covers the commit and the revision of the plan. If a provider does not report the head commit, the time of its last update is used instead.
 
 ## Token permissions
 

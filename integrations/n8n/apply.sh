@@ -41,6 +41,7 @@ run_trusted() {
   run_container --user "$(id -u):0" \
     --volume "$work:/work" \
     --volume "$home/apply.mjs:/runner/apply.mjs:ro" \
+    --volume "$home/changes.mjs:/runner/changes.mjs:ro" \
     --volume "$home/updates.json:/runner/updates.json:ro" \
     --env RENOVATE_TOKEN --env "REPAIR_STATUS=${2:-}" \
     "$image" node /runner/apply.mjs "$1"
