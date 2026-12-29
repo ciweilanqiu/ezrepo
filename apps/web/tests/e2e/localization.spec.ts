@@ -25,7 +25,12 @@ test('selects and persists a translated interface locale with an English fallbac
   await page.goto('/admin/providers');
   await page.getByRole('button', { name: 'playwright' }).click();
   await page.getByText('Language', { exact: true }).click();
-  await page.getByRole('menuitemcheckbox', { name: 'Español' }).click();
+  const spanish = page.getByRole('menuitemcheckbox', { name: 'Español' });
+  // The submenu closes when a pointer jumps to it, as a click of the test does. The keyboard keeps it open.
+  await expect(spanish).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('menuitemcheckbox').first()).toBeFocused();
+  await spanish.press('Enter');
 
   await expect(page.getByText('Cuentas de proveedores', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('menu', { name: 'Idioma' })).toBeVisible();
