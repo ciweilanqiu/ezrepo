@@ -19,8 +19,8 @@ n8n opens every connection. **ezRepo needs no access to your network**, so you d
 ezRepo also never receives the token for your provider. The runner does not receive commands from ezRepo, only data such
 as the number of an issue, the name of a label, or the approved commit.
 
-Every automation is off by default. A system administrator turns it on for each repository, in the section **Automation** on
-the page of the repository.
+Every automation is off by default. A system administrator turns it on for each repository, in the tab
+**Updates and automation** of the repository.
 
 ## Status labels
 
@@ -86,7 +86,8 @@ does not know its address. To use the automation, [set up the agent workflow](#s
 ## Choose the agent
 
 An agent is a program that works on your code with a language model. System administrators choose it for each repository,
-in the section **Coding agent** on the page of the repository. AI repairs and agent tasks use the same agent and project.
+in the section **Coding agent** of the tab **Updates and automation**. AI repairs and agent tasks use the same agent and
+project.
 
 | Agent             | Name of the project                                 |
 | ----------------- | --------------------------------------------------- |
@@ -103,8 +104,9 @@ updates supports only OpenCode.
 
 ezRepo creates the task for an agent from a prompt. There is one prompt for a plan, one for the implementation of an
 approved plan, and one for your change requests. System administrators change the prompts for all repositories under
-**Settings** > **Prompts**. Managers can use other prompts for a repository, in the section **Prompts for agents** on its
-page. A changed prompt applies to new tasks only.
+**Settings** > **Prompts**. For one repository, they use the section **Prompts for agents** in the tab
+**Updates and automation**. Managers find the same section on the page of their repository. A changed prompt applies to
+new tasks only.
 
 A prompt can contain these placeholders:
 
@@ -170,7 +172,7 @@ names without the prefix `ezrepo-`, add their prefix here first.
 
 ### 4. Turn on the labels
 
-1. In ezRepo, open the page of the repository and turn on **Show the status as a label**.
+1. In ezRepo, open the tab **Updates and automation** of the repository and turn on **Show the status as a label**.
 2. Approve an issue in the inbox. GitHub shows `ezrepo-approved` after about a minute.
 
 Only changes from now on set a label. Existing entries receive one with their next change.
@@ -196,7 +198,7 @@ Use the same host as for the labels. The workflow has its own tokens and its own
    ```
 
 4. Import `merge.json` into n8n, and set it up like [the label workflow](#_3-import-the-workflow) with the new token.
-5. In ezRepo, open the page of the repository and turn on **Merge approved pull requests**.
+5. In ezRepo, open the tab **Updates and automation** of the repository and turn on **Merge approved pull requests**.
 
 Only approvals from now on lead to a merge. Pull requests that you approved earlier stay open. To merge one of them,
 withdraw its approval and approve it again.
@@ -299,7 +301,8 @@ a failure.
 
 ### 5. Create the first plan {#create-the-first-plan}
 
-1. On the page of the repository in ezRepo, open **Coding agent**. Select the agent and enter the `key` of the project.
+1. In ezRepo, open the tab **Updates and automation** of the repository. Under **Coding agent**, select the agent and enter
+   the `key` of the project.
 2. Under **Automation**, turn on **Let an agent plan approved issues**.
 3. Approve a small issue in the inbox. The plan appears there when the agent is finished.
 
