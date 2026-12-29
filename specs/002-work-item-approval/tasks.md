@@ -112,7 +112,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 4.
 
-- [ ] T020 [US4] Verify the assumptions of R5, R5a, and R6 with OpenCode, Claude Code, and Codex in a container and record the result in `specs/002-work-item-approval/research.md`.
+- [x] T020 [US4] Verify the assumptions of R5, R5a, and R6 with OpenCode, Claude Code, and Codex in a container and record the result in `specs/002-work-item-approval/research.md`.
   - Depends on: T001. Requirements: FR-021, FR-023, FR-025.
   - Acceptance: For each agent, a second prompt continues an existing session, including after a restart. The container reaches the model provider, but neither the local network nor ezRepo. The visibility in OpenChamber and the linked branch are documented without private hosts. A gap of OpenCode stops this story until the plan is revised. A gap of another agent postpones only its adapter (T033).
 - [ ] T021 [US4] Add `apps/api/prisma/prompt-template.prisma` with a migration, and defaults, rendering, preview, and permissions in `apps/api/src/modules/prompt-templates/`. Follow `data-model.md` for `PromptTemplate.kind`, `PromptTemplate.scopeKey`, and `PromptTemplate.body`.

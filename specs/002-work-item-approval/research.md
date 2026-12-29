@@ -31,7 +31,15 @@
 - **Rationale**: The [OpenCode 2 API](https://opencode.ai/v2/docs/api) offers `POST /api/session/{id}/prompt` for an existing session. The AI repair of feature 001 already uses sessions in worktrees, which appear in OpenChamber below the linked project.
 - **Rationale for isolation**: The AI repair session has no shell. Planning with Spec Kit runs scripts, and an implementation has to run tests. A shell on the host would expose all files and the local network, so the server moves into a container.
 - **Consequence**: OpenChamber connects to [one external OpenCode server](https://docs.openchamber.dev/opencode-server/) through `OPENCODE_HOST`. If an existing OpenChamber already uses another server, the agent container needs a second instance.
-- **Still to verify before Phase 4**: A second prompt hours after the first one, permissions of an existing session, the network allowlist of the container, and links to a session. OpenChamber's documentation does not describe such links, so ezRepo shows the reference as text at first.
+- **Verified on 2026-12-29** with OpenCode 2.6.7, OpenChamber 2.12.1, and a scripted model in the container of `integrations/n8n/agent/`:
+  - A second prompt to an existing session contains the complete previous conversation, also after the container was removed and created again. The chats are in a volume.
+  - `outcome` of a session keeps the value of the previous prompt until the next one ends. The runner therefore waits until `time.idle` is later than its prompt.
+  - With `question` denied and all other actions allowed, the session runs shell commands without waiting for an answer.
+  - An unknown session returns 404.
+  - OpenChamber reads the directories of projects from its own file system. It therefore runs in the same isolated network with the same volume, as an optional service. The session then appears below its project. A link to a single session was not tested, so ezRepo shows the reference as text.
+- **Network**: A Docker network with `internal` still lets a container reach services of the host. The network option `gateway_mode_ipv4: isolated` removes this address and needs Docker 28 or later. A small gateway with two networks is the only exit. It opens tunnels to port 443 of the listed hosts and refuses private addresses.
+- **Checked**: `check.sh` failed as expected with a network that is not isolated, a second network, an additional mount, an additional capability, a provider token in the environment, and an additional host in the allowlist.
+- **Not verified**: A real model, and a pause of several hours between two prompts.
 
 ### R5a: Other agents
 
@@ -46,14 +54,15 @@ Checked on 2026-12-29 against the current documentation:
 - **Decision**: Store the agent and a project name in ezRepo. The runner maps both to a command and a directory.
 - **Rationale**: Claude Code and Codex identify a project by its directory. A path entered in a public ezRepo instance would let a stolen account select any directory of the runner, so ezRepo stores only a name.
 - **Alternatives considered**: Projects of claude.ai and cloud tasks run at the vendor and do not fit the isolated local environment. They can be added as another agent later.
-- **Still to verify before Phase 4**: Both command-line tools inside the container, resuming in a worktree after a restart, and their credentials. An API key per tool is preferred, because it can be limited and revoked separately.
+- **Verified on 2026-12-29** in the same container with a scripted model: Claude Code 2.1.358 (`claude -p --resume <id>`) and Codex 0.180.0 (`codex exec resume <id> -`) continue a chat in its worktree after the container was created again. Both take the prompt from the standard input and an API key from the environment.
+- **Missing chat**: Claude Code ends with an error and prints "No conversation found with session ID". Codex prints "no rollout found for thread id". The runner then starts a new chat with the plan.
 
 ## R6: Publishing plans and branches
 
 - **Decision**: The agent writes its summary to a result file. The runner commits the plan files to a branch, posts the summary as a comment on the issue, and reports the text and commit to ezRepo.
 - **Rationale**: Changing the description would invalidate the approval. A comment keeps the plan at the issue if the chat is lost, and the commit identifies exactly what the user approves.
-- **Branch**: `ezrepo/issue-<number>-<short id>`. GitHub offers the GraphQL mutation `createLinkedBranch` to show the branch at the issue.
-- **Still to verify before Phase 4**: Whether this mutation works with a fine-grained token. If it does not, the comment links the branch.
+- **Branch**: `ezrepo/issue-<number>-<short id>`. The comment on the issue links it.
+- **Alternatives considered**: The GraphQL mutation `createLinkedBranch` shows the branch at the issue, but it has to create the branch itself, before the checked result exists. A failed task would then leave a branch behind.
 
 ## R7: Linking issues and pull requests
 
