@@ -40,7 +40,7 @@ test('removes the handoff code from the URL before exchanging it for a normal be
   await page.route('**/api/v1/auth/setup-status', (route) => route.fulfill({ json: { initialized: true } }));
   await page.route('**/api/v1/auth/oidc/exchange', async (route) => {
     expect(route.request().postDataJSON()).toEqual({ code: 'opaque-one-time-code' });
-    await expect(page).toHaveURL('http://[::1]:3000/auth/oidc/callback');
+    await expect(page).toHaveURL('/auth/oidc/callback');
     await exchangeGate;
     await route.fulfill({
       json: {

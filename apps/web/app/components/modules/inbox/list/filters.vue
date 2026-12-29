@@ -10,7 +10,8 @@
       :ui="{
         indicator: 'bg-primary/10 shadow-none ring-1 ring-inset ring-primary',
         list: 'grid grid-cols-3',
-        trigger: 'min-h-14 px-1 data-[state=active]:text-primary focus-visible:outline-2 focus-visible:outline-primary',
+        trigger:
+          'min-h-14 px-0.5 data-[state=active]:text-primary focus-visible:outline-2 focus-visible:outline-primary',
       }"
       @update:model-value="emit('change', { view: $event as WorkItemView })"
     >
