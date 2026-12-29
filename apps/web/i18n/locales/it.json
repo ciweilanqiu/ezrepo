@@ -1429,7 +1429,7 @@
       "TARGET_CHANGED": "Il branch di destinazione è cambiato",
       "CONFLICT": "La pull request è in conflitto con il branch di destinazione",
       "CHECKS_NOT_PASSED": "Non tutti i controlli sono superati o manca una revisione obbligatoria",
-      "NO_CHANGE": "L’agente non ha modificato nulla",
+      "NO_CHANGE": "L’agente non ha fornito alcun risultato",
       "NOT_ALLOWED": "Il runner non consente questo passaggio",
       "SESSION_FAILED": "La chat con l’agente non è riuscita",
       "TIME_LIMIT": "Il limite di tempo è stato raggiunto",

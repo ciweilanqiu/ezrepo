@@ -1429,7 +1429,7 @@
       "TARGET_CHANGED": "De doelbranch is gewijzigd",
       "CONFLICT": "De pull request heeft conflicten met de doelbranch",
       "CHECKS_NOT_PASSED": "Niet alle controles zijn geslaagd of een vereiste review ontbreekt",
-      "NO_CHANGE": "De agent heeft niets gewijzigd",
+      "NO_CHANGE": "De agent heeft geen resultaat geleverd",
       "NOT_ALLOWED": "De runner staat deze stap niet toe",
       "SESSION_FAILED": "De chat met de agent is mislukt",
       "TIME_LIMIT": "De tijdslimiet is bereikt",

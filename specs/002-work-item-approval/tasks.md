@@ -139,7 +139,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 - [x] T033 [US4] Add adapters for Claude Code, Codex, and a custom script in `integrations/n8n/agent.mjs`, and map agent and project reference to a command and a directory in the configuration of the runner.
   - Depends on: T026. Requirements: FR-021, FR-023, FR-025.
   - Acceptance: Script tests with a replaced command-line tool cover the first and a second prompt, a missing session, an unknown combination, and the time limit for each agent. No adapter accepts a path or command from ezRepo.
-- [ ] T027 [US4] Document the agent setup, the boundary between agent and runner, and the risks for repository secrets in `docs/guide/automation.md`, and update the runner section in `PLAN.md`.
+- [x] T027 [US4] Document the agent setup, the boundary between agent and runner, and the risks for repository secrets in `docs/guide/automation.md`, and update the runner section in `PLAN.md`.
   - Depends on: T026, T033. Requirements: FR-023.
   - Acceptance: The guide leads from an existing runner to the first plan. It names the remaining access of the agent to its model credential. `pnpm docs:check` passes.
 

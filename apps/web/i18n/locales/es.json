@@ -1429,7 +1429,7 @@
       "TARGET_CHANGED": "La rama de destino ha cambiado",
       "CONFLICT": "La pull request tiene conflictos con la rama de destino",
       "CHECKS_NOT_PASSED": "No se han superado todas las comprobaciones o falta una revisión obligatoria",
-      "NO_CHANGE": "El agente no cambió nada",
+      "NO_CHANGE": "El agente no entregó ningún resultado",
       "NOT_ALLOWED": "El runner no permite este paso",
       "SESSION_FAILED": "El chat con el agente ha fallado",
       "TIME_LIMIT": "Se alcanzó el límite de tiempo",

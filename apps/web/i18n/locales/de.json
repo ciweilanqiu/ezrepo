@@ -1429,7 +1429,7 @@
       "TARGET_CHANGED": "Der Ziel-Branch hat sich geändert",
       "CONFLICT": "Der Pull Request hat Konflikte mit dem Ziel-Branch",
       "CHECKS_NOT_PASSED": "Nicht alle Prüfungen sind bestanden, oder ein nötiges Review fehlt",
-      "NO_CHANGE": "Der Agent hat nichts geändert",
+      "NO_CHANGE": "Der Agent hat kein Ergebnis geliefert",
       "NOT_ALLOWED": "Der Runner erlaubt diesen Schritt nicht",
       "SESSION_FAILED": "Der Chat mit dem Agenten ist fehlgeschlagen",
       "TIME_LIMIT": "Das Zeitlimit wurde erreicht",

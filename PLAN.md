@@ -82,6 +82,14 @@ Issues and pull requests follow the same boundary. ezRepo owns their approval st
 - An approval applies only to the content that the user saw. It expires when this content changes.
 - Labels at the provider only mirror the status. The runner writes them, and ezRepo never derives a status from them.
 
+Agents that plan approved issues are not trusted, because they run commands and read texts of third parties:
+
+- The agent runs in a container without provider credentials and without access to ezRepo, n8n, and the local network.
+- The runner alone holds the token. It checks the changed files, creates the commit, and writes the comment. It never runs
+  Git in a directory of the agent.
+- A cancelled, refused, or incomplete result leaves nothing at the provider.
+- ezRepo stores the plans and the ID of the chat, and it sends only the approved text of an issue to the agent.
+
 See the [approval workflow plan](specs/002-work-item-approval/plan.md).
 
 Encrypt provider tokens and notification-channel credentials at rest. Never return secrets from API responses.

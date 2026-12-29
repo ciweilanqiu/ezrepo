@@ -20,7 +20,7 @@ repository managers in those in which they have the repository role **Manager**.
 On wide screens, the list is on the left and the selected entry is beside it. On a phone, an entry opens as its own page
 with the actions at the lower edge. The back button returns you to the same position in the list.
 
-- **Needs decision** contains new entries, **In progress** contains approved ones, and **Finished** contains completed and
+- **Needs decision** contains new entries, plans, and failed entries, **In progress** contains approved ones, and **Finished** contains completed and
   rejected ones.
 - The list is grouped by repository. Filter it by type or repository, or move through it with the arrow keys.
 - For a pull request, the branches and the workflow status come first. The description, comments, and history follow.
@@ -38,8 +38,8 @@ approval or rejection, select **Undo** to take it back.
 | **Approved**    | You approved the displayed content                      |
 | **Rejected**    | You rejected the entry. It stays open at the provider   |
 | **Done**        | The issue was closed, or the pull request merged/closed |
-| **Planned**     | Reserved for automation                                 |
-| **In progress** | Reserved for automation                                 |
+| **Planned**     | An agent created a plan that waits for your decision    |
+| **In progress** | You approved the plan of an agent                       |
 | **In review**   | Reserved for automation                                 |
 | **Failed**      | The automation stopped. The entry shows the reason      |
 
@@ -60,8 +60,11 @@ If the content changes while you read it, ezRepo refuses your decision and shows
 
 ezRepo only reads from your providers. An approval is stored in ezRepo and has no further effect without automation:
 ezRepo does not merge, close, label, or comment on anything. With the optional [automation](./automation), a runner in your
-own network shows the status as a label and merges approved pull requests after all checks have passed. The button is then
-named **Approve and merge**.
+own network shows the status as a label, merges approved pull requests after all checks have passed, and lets an agent plan
+approved issues. The button is then named **Approve and merge** or **Approve and create plan**.
+
+A plan appears above the description of the issue. [Approve it or request
+changes](./automation#let-an-agent-plan-approved-issues).
 
 Pull requests of [package updates](./package-updates) appear in the inbox with a link. You decide on them on the page of
 the update.
@@ -79,5 +82,6 @@ Your own decisions send no message. Digests also show how many entries are new, 
 
 - **The buttons to decide are missing**: You can read the repository, but you are not one of its managers.
 - **An approved entry is new again**: Its content changed, see [When an approval expires](#when-an-approval-expires).
-- **An entry failed**: It shows the reason. See [If a merge fails](./automation#if-a-merge-fails).
+- **An entry failed**: It shows the reason. See [If a merge fails](./automation#if-a-merge-fails) and
+  [If a plan fails](./automation#if-a-plan-fails).
 - **Comments are missing**: ezRepo reads comments only from GitHub. Open the entry at the provider.

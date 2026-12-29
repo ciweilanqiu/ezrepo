@@ -1429,7 +1429,7 @@
       "TARGET_CHANGED": "Gałąź docelowa się zmieniła",
       "CONFLICT": "Pull request ma konflikty z gałęzią docelową",
       "CHECKS_NOT_PASSED": "Nie wszystkie kontrole zostały zaliczone lub brakuje wymaganej recenzji",
-      "NO_CHANGE": "Agent niczego nie zmienił",
+      "NO_CHANGE": "Agent nie dostarczył wyniku",
       "NOT_ALLOWED": "Runner nie zezwala na ten krok",
       "SESSION_FAILED": "Czat z agentem nie powiódł się",
       "TIME_LIMIT": "Osiągnięto limit czasu",
