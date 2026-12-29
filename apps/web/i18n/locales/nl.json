@@ -1084,7 +1084,12 @@
       "labelsDescription": "Geldt voor statuswijzigingen vanaf nu. De runner heeft een token nodig met het recht om labels te wijzigen.",
       "error": "De instelling kon niet worden opgeslagen.",
       "merges": "Goedgekeurde pull requests mergen",
-      "mergesDescription": "Geldt voor goedkeuringen vanaf nu. De runner merget alleen de goedgekeurde commit nadat alle controles zijn geslaagd."
+      "mergesDescription": "Geldt voor goedkeuringen vanaf nu. De runner merget alleen de goedgekeurde commit nadat alle controles zijn geslaagd.",
+      "agent": "Goedgekeurde issues door een agent laten plannen",
+      "agentDescription": "Geldt voor goedkeuringen vanaf nu. De agent draait in een geïsoleerde omgeving en de runner publiceert het plan op een eigen branch en als reactie bij de issue.",
+      "agentProject": "Vul eerst het project in onder ‘Coding-agent’. Tot die tijd kunnen issues niet worden goedgekeurd.",
+      "agentTimeLimit": "Tijdslimiet per taak in minuten",
+      "agentSave": "Tijdslimiet opslaan"
     }
   },
   "securityAlerts": {
@@ -1394,7 +1399,10 @@
       "WITHDRAW": "Goedkeuring intrekken",
       "RECONSIDER": "Heroverwegen",
       "APPROVE_AND_MERGE": "Goedkeuren en mergen",
-      "RETRY": "Opnieuw starten"
+      "RETRY": "Opnieuw starten",
+      "APPROVE_AND_PLAN": "Goedkeuren en plan maken",
+      "APPROVE_PLAN": "Plan goedkeuren",
+      "REQUEST_CHANGES": "Wijzigingen vragen"
     },
     "rejected": "Afgewezen: {count}",
     "rejectSkipped": "Niet afgewezen omdat ze zijn gewijzigd: {count}",
@@ -1417,7 +1425,7 @@
       "REOPENED": "Heropend bij de provider",
       "CHECKS_FAILED": "Een controle is mislukt",
       "CHECKS_MISSING": "Er verscheen binnen een uur geen controle",
-      "HEAD_CHANGED": "De pull request heeft een nieuwe commit",
+      "HEAD_CHANGED": "De branch heeft een nieuwe commit",
       "TARGET_CHANGED": "De doelbranch is gewijzigd",
       "CONFLICT": "De pull request heeft conflicten met de doelbranch",
       "CHECKS_NOT_PASSED": "Niet alle controles zijn geslaagd of een vereiste review ontbreekt",
@@ -1444,7 +1452,11 @@
       "mergeNote": "Je goedkeuring geldt alleen voor deze versie. De runner merget die zodra alle controles zijn geslaagd.",
       "mergeFailed": "De pull request is niet gemerged",
       "failed": "De laatste stap is mislukt",
-      "approvalUnavailable": "Goedkeuren is nog niet mogelijk"
+      "approvalUnavailable": "Goedkeuren is nog niet mogelijk",
+      "planNote": "Je goedkeuring geldt alleen voor deze versie. Een agent maakt een plan, waarover je daarna beslist. Er wordt nog niets uitgevoerd.",
+      "approvePlanNote": "Je goedkeuring geldt alleen voor dit plan. De agent voert het nog niet automatisch uit.",
+      "agentWaiting": "Het plan wacht op de runner.",
+      "agentWorking": "De agent werkt aan het plan. Als je de goedkeuring intrekt, stopt hij."
     },
     "comments": {
       "title": "Reacties",
@@ -1458,7 +1470,31 @@
     "undoError": "Dit kan niet meer ongedaan worden gemaakt.",
     "blockers": {
       "DRAFT": "De pull request is een concept. Markeer hem eerst bij de provider als klaar voor review.",
-      "NO_CHECKS": "Voor deze commit zijn nog geen controles bekend. Alleen pull requests met geslaagde controles worden gemerged."
+      "NO_CHECKS": "Voor deze commit zijn nog geen controles bekend. Alleen pull requests met geslaagde controles worden gemerged.",
+      "NO_PROJECT": "Voor deze repository is geen project van een coding-agent ingesteld. Een systeembeheerder kan het toevoegen op de pagina van de repository."
+    },
+    "changeRequest": {
+      "title": "Wijzigingen vragen",
+      "description": "De agent herziet het plan in dezelfde chat.",
+      "label": "Wat moet er veranderen?",
+      "cancel": "Annuleren",
+      "submit": "Naar agent sturen"
+    },
+    "plan": {
+      "title": "Plan",
+      "revision": "Versie {revision}",
+      "select": "Versie kiezen",
+      "comment": "Reactie bij de issue",
+      "outdated": "Dit is een oudere versie. Je beslissing geldt voor de nieuwste.",
+      "earlier": "Dit plan hoort bij een eerdere goedkeuring."
+    },
+    "session": {
+      "title": "Chat met de agent",
+      "description": "Je kunt de chat alleen openen in je lokale netwerk, in het programma van de agent.",
+      "chat": "Chat-ID",
+      "copy": "Chat-ID kopiëren",
+      "lastUsed": "Laatst gebruikt",
+      "branch": "Branch"
     }
   },
   "pageErrors": {

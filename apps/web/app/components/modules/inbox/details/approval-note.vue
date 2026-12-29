@@ -15,9 +15,7 @@
     :description="$t(`inbox.blockers.${blocker}`)"
     :title="$t('inbox.details.approvalUnavailable')"
   />
-  <p v-else-if="item.decisions.includes('APPROVE')" class="text-sm text-muted">
-    {{ $t(item.mergesAfterApproval ? 'inbox.details.mergeNote' : 'inbox.details.approveNote') }}
-  </p>
+  <p v-else-if="note" class="text-sm text-muted">{{ $t(`inbox.details.${note}`) }}</p>
 </template>
 
 <script setup lang="ts">
@@ -26,4 +24,14 @@ import type { WorkItemDetail } from '~/types/api/resources';
 const props = defineProps<{ item: WorkItemDetail }>();
 /** The reason matters only while a decision is pending. */
 const blocker = computed(() => (['FAILED', 'NEW'].includes(props.item.state) ? props.item.approvalBlocker : null));
+/** Explains what happens next, or what the primary action does. */
+const note = computed(() => {
+  const { agentTaskStatus, decisions, mergesAfterApproval, plansAfterApproval, state } = props.item;
+  if (state === 'APPROVED' && agentTaskStatus === 'AVAILABLE') return 'agentWaiting';
+  if (state === 'APPROVED' && agentTaskStatus === 'LEASED') return 'agentWorking';
+  if (decisions.includes('APPROVE_PLAN')) return 'approvePlanNote';
+  if (!decisions.includes('APPROVE')) return null;
+  if (plansAfterApproval) return 'planNote';
+  return mergesAfterApproval ? 'mergeNote' : 'approveNote';
+});
 </script>

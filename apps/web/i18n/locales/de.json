@@ -1084,7 +1084,12 @@
       "labelsDescription": "Gilt für Statusänderungen ab jetzt. Der Runner braucht ein Token mit der Berechtigung, Labels zu ändern.",
       "error": "Die Einstellung konnte nicht gespeichert werden.",
       "merges": "Freigegebene Pull Requests mergen",
-      "mergesDescription": "Gilt für Freigaben ab jetzt. Der Runner führt nur den freigegebenen Commit zusammen, und erst wenn alle Prüfungen bestanden sind."
+      "mergesDescription": "Gilt für Freigaben ab jetzt. Der Runner führt nur den freigegebenen Commit zusammen, und erst wenn alle Prüfungen bestanden sind.",
+      "agent": "Freigegebene Issues von einem Agenten planen lassen",
+      "agentDescription": "Gilt für Freigaben ab jetzt. Der Agent läuft in einer isolierten Umgebung, und der Runner veröffentlicht den Plan auf einem eigenen Branch und als Kommentar am Issue.",
+      "agentProject": "Trage zuerst das Projekt unter „Coding-Agent“ ein. Bis dahin lassen sich Issues nicht freigeben.",
+      "agentTimeLimit": "Zeitlimit je Aufgabe in Minuten",
+      "agentSave": "Zeitlimit speichern"
     }
   },
   "securityAlerts": {
@@ -1394,7 +1399,10 @@
       "WITHDRAW": "Freigabe zurücknehmen",
       "RECONSIDER": "Erneut prüfen",
       "APPROVE_AND_MERGE": "Freigeben und mergen",
-      "RETRY": "Neu starten"
+      "RETRY": "Neu starten",
+      "APPROVE_AND_PLAN": "Freigeben und Plan erstellen",
+      "APPROVE_PLAN": "Plan freigeben",
+      "REQUEST_CHANGES": "Änderungen anfordern"
     },
     "rejected": "Abgelehnt: {count}",
     "rejectSkipped": "Nicht abgelehnt, weil sie sich geändert haben: {count}",
@@ -1417,7 +1425,7 @@
       "REOPENED": "Beim Provider wieder geöffnet",
       "CHECKS_FAILED": "Eine Prüfung ist fehlgeschlagen",
       "CHECKS_MISSING": "Innerhalb einer Stunde ist keine Prüfung gestartet",
-      "HEAD_CHANGED": "Der Pull Request hat einen neuen Commit",
+      "HEAD_CHANGED": "Der Branch hat einen neuen Commit",
       "TARGET_CHANGED": "Der Ziel-Branch hat sich geändert",
       "CONFLICT": "Der Pull Request hat Konflikte mit dem Ziel-Branch",
       "CHECKS_NOT_PASSED": "Nicht alle Prüfungen sind bestanden, oder ein nötiges Review fehlt",
@@ -1444,7 +1452,11 @@
       "mergeNote": "Deine Freigabe gilt nur für diese Version. Der Runner führt den Pull Request zusammen, sobald alle Prüfungen bestanden sind.",
       "mergeFailed": "Der Pull Request wurde nicht zusammengeführt",
       "failed": "Der letzte Schritt ist fehlgeschlagen",
-      "approvalUnavailable": "Freigabe noch nicht möglich"
+      "approvalUnavailable": "Freigabe noch nicht möglich",
+      "planNote": "Deine Freigabe gilt nur für diesen Stand. Ein Agent erstellt einen Plan, über den du danach entscheidest. Umgesetzt wird noch nichts.",
+      "approvePlanNote": "Deine Freigabe gilt nur für diesen Plan. Der Agent setzt ihn noch nicht automatisch um.",
+      "agentWaiting": "Der Plan wartet auf den Runner.",
+      "agentWorking": "Der Agent arbeitet am Plan. Wenn du die Freigabe zurücknimmst, hört er auf."
     },
     "comments": {
       "title": "Kommentare",
@@ -1458,7 +1470,31 @@
     "undoError": "Das lässt sich nicht mehr rückgängig machen.",
     "blockers": {
       "DRAFT": "Der Pull Request ist ein Entwurf. Markiere ihn zuerst beim Anbieter als bereit.",
-      "NO_CHECKS": "Für diesen Commit sind noch keine Prüfungen bekannt. Nur Pull Requests mit bestandenen Prüfungen werden zusammengeführt."
+      "NO_CHECKS": "Für diesen Commit sind noch keine Prüfungen bekannt. Nur Pull Requests mit bestandenen Prüfungen werden zusammengeführt.",
+      "NO_PROJECT": "Für dieses Repository ist kein Projekt eines Coding-Agenten hinterlegt. Ein Systemadministrator kann es auf der Seite des Repositories eintragen."
+    },
+    "changeRequest": {
+      "title": "Änderungen anfordern",
+      "description": "Der Agent überarbeitet den Plan im selben Chat.",
+      "label": "Was soll sich ändern?",
+      "cancel": "Abbrechen",
+      "submit": "An Agenten senden"
+    },
+    "plan": {
+      "title": "Plan",
+      "revision": "Fassung {revision}",
+      "select": "Fassung wählen",
+      "comment": "Kommentar am Issue",
+      "outdated": "Das ist eine ältere Fassung. Deine Entscheidung gilt für die neueste.",
+      "earlier": "Dieser Plan gehört zu einer früheren Freigabe."
+    },
+    "session": {
+      "title": "Chat mit dem Agenten",
+      "description": "Du kannst den Chat nur in deinem lokalen Netzwerk öffnen, im Programm des Agenten.",
+      "chat": "Chat-ID",
+      "copy": "Chat-ID kopieren",
+      "lastUsed": "Zuletzt verwendet",
+      "branch": "Branch"
     }
   },
   "pageErrors": {

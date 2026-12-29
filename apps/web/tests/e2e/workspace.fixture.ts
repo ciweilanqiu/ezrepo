@@ -10,6 +10,8 @@ const timestamp = '2026-09-09T13:05:00.000Z';
 const summaryCounts = { cancelled: 0, failed: 0, skipped: 0, success: 0, unknown: 0 };
 
 export const repository = {
+  agentTasksEnabledAt: null,
+  agentTimeLimitMinutes: 120,
   codingAgent: 'OPENCODE',
   codingProjectKey: null,
   enabled: true,

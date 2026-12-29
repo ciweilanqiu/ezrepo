@@ -6,7 +6,6 @@ import type { Guides, GuideState, SaveGuideState, SetupProgress } from '~/types/
 import type {
   ApiToken,
   ApplicationSettings,
-  AvailableWorkItemDecision,
   BrowserPushStatus,
   CreateApiToken,
   CreatedApiToken,
@@ -61,6 +60,7 @@ import type {
   WorkflowRunTrendQuery,
   WorkItem,
   WorkItemComments,
+  WorkItemDecisionKind,
   WorkItemDetail,
   WorkItemFilterOptions,
   WorkItemQuery,
@@ -251,6 +251,7 @@ export function useEzRepoApi() {
         input: Partial<
           Pick<
             Repository,
+            | 'agentTimeLimitMinutes'
             | 'aiTimeLimitMinutes'
             | 'codingAgent'
             | 'codingProjectKey'
@@ -259,7 +260,7 @@ export function useEzRepoApi() {
             | 'pullRequestRetentionDays'
             | 'updatesEnabled'
             | 'workflowRunRetentionDays'
-          > & { labelsEnabled: boolean; mergesEnabled: boolean }
+          > & { agentTasksEnabled: boolean; labelsEnabled: boolean; mergesEnabled: boolean }
         >,
       ): Promise<AxiosResponse<Repository>> => api.patch(`${apiEndpoints.repositories}/${id}`, input),
       upsertMembership: (
@@ -313,10 +314,11 @@ export function useEzRepoApi() {
         api.get(`${apiEndpoints.workItems}/${id}/comments`),
       decide: (
         id: string,
-        kind: AvailableWorkItemDecision,
+        kind: WorkItemDecisionKind,
         fingerprint: string,
+        comment?: string,
       ): Promise<AxiosResponse<WorkItemDetail>> =>
-        api.post(`${apiEndpoints.workItems}/${id}/decisions`, { fingerprint, kind }),
+        api.post(`${apiEndpoints.workItems}/${id}/decisions`, { comment, fingerprint, kind }),
       get: (id: string): Promise<AxiosResponse<WorkItemDetail>> => api.get(`${apiEndpoints.workItems}/${id}`),
       list: (query: WorkItemQuery, perPage: number): Promise<AxiosResponse<PaginatedResource<WorkItem>>> =>
         api.get(apiEndpoints.workItems, { params: { ...query, page: 1, perPage } }),

@@ -1084,7 +1084,12 @@
       "labelsDescription": "Dotyczy zmian statusu od teraz. Runner potrzebuje tokenu z uprawnieniem do zmiany etykiet.",
       "error": "Nie udało się zapisać ustawienia.",
       "merges": "Scalaj zatwierdzone pull requesty",
-      "mergesDescription": "Dotyczy zatwierdzeń od teraz. Runner scala tylko zatwierdzony commit po zaliczeniu wszystkich kontroli."
+      "mergesDescription": "Dotyczy zatwierdzeń od teraz. Runner scala tylko zatwierdzony commit po zaliczeniu wszystkich kontroli.",
+      "agent": "Pozwól agentowi planować zatwierdzone zgłoszenia",
+      "agentDescription": "Dotyczy zatwierdzeń od teraz. Agent działa w izolowanym środowisku, a runner publikuje plan na osobnej gałęzi i jako komentarz w zgłoszeniu.",
+      "agentProject": "Najpierw podaj projekt w sekcji „Agent programujący”. Do tego czasu nie można zatwierdzać zgłoszeń.",
+      "agentTimeLimit": "Limit czasu na zadanie w minutach",
+      "agentSave": "Zapisz limit"
     }
   },
   "securityAlerts": {
@@ -1394,7 +1399,10 @@
       "WITHDRAW": "Cofnij zatwierdzenie",
       "RECONSIDER": "Rozpatrz ponownie",
       "APPROVE_AND_MERGE": "Zatwierdź i scal",
-      "RETRY": "Uruchom ponownie"
+      "RETRY": "Uruchom ponownie",
+      "APPROVE_AND_PLAN": "Zatwierdź i utwórz plan",
+      "APPROVE_PLAN": "Zatwierdź plan",
+      "REQUEST_CHANGES": "Poproś o zmiany"
     },
     "rejected": "Odrzucono: {count}",
     "rejectSkipped": "Nie odrzucono z powodu zmian: {count}",
@@ -1417,7 +1425,7 @@
       "REOPENED": "Ponownie otwarto u dostawcy",
       "CHECKS_FAILED": "Kontrola nie powiodła się",
       "CHECKS_MISSING": "W ciągu godziny nie pojawiła się żadna kontrola",
-      "HEAD_CHANGED": "Pull request ma nowy commit",
+      "HEAD_CHANGED": "Gałąź ma nowy commit",
       "TARGET_CHANGED": "Gałąź docelowa się zmieniła",
       "CONFLICT": "Pull request ma konflikty z gałęzią docelową",
       "CHECKS_NOT_PASSED": "Nie wszystkie kontrole zostały zaliczone lub brakuje wymaganej recenzji",
@@ -1444,7 +1452,11 @@
       "mergeNote": "Twoje zatwierdzenie dotyczy tylko tej wersji. Runner scali ją, gdy wszystkie kontrole zostaną zaliczone.",
       "mergeFailed": "Pull request nie został scalony",
       "failed": "Ostatni krok nie powiódł się",
-      "approvalUnavailable": "Zatwierdzenie nie jest jeszcze możliwe"
+      "approvalUnavailable": "Zatwierdzenie nie jest jeszcze możliwe",
+      "planNote": "Zatwierdzenie dotyczy tylko tej wersji. Agent tworzy plan, o którym potem decydujesz. Nic nie jest jeszcze wdrażane.",
+      "approvePlanNote": "Zatwierdzenie dotyczy tylko tego planu. Agent nie wdraża go jeszcze automatycznie.",
+      "agentWaiting": "Plan czeka na runnera.",
+      "agentWorking": "Agent pracuje nad planem. Jeśli wycofasz zatwierdzenie, przerwie pracę."
     },
     "comments": {
       "title": "Komentarze",
@@ -1458,7 +1470,31 @@
     "undoError": "Nie można już tego cofnąć.",
     "blockers": {
       "DRAFT": "Pull request jest szkicem. Najpierw oznacz go u dostawcy jako gotowy do recenzji.",
-      "NO_CHECKS": "Dla tego commita nie są jeszcze znane żadne kontrole. Scalane są tylko pull requesty z zaliczonymi kontrolami."
+      "NO_CHECKS": "Dla tego commita nie są jeszcze znane żadne kontrole. Scalane są tylko pull requesty z zaliczonymi kontrolami.",
+      "NO_PROJECT": "Dla tego repozytorium nie ustawiono projektu agenta programującego. Administrator systemu może go dodać na stronie repozytorium."
+    },
+    "changeRequest": {
+      "title": "Poproś o zmiany",
+      "description": "Agent poprawia plan w tym samym czacie.",
+      "label": "Co ma się zmienić?",
+      "cancel": "Anuluj",
+      "submit": "Wyślij do agenta"
+    },
+    "plan": {
+      "title": "Plan",
+      "revision": "Wersja {revision}",
+      "select": "Wybierz wersję",
+      "comment": "Komentarz w zgłoszeniu",
+      "outdated": "To starsza wersja. Decyzja dotyczy najnowszej.",
+      "earlier": "Ten plan należy do wcześniejszego zatwierdzenia."
+    },
+    "session": {
+      "title": "Czat z agentem",
+      "description": "Czat możesz otworzyć tylko w sieci lokalnej, w programie agenta.",
+      "chat": "ID czatu",
+      "copy": "Kopiuj ID czatu",
+      "lastUsed": "Ostatnio używany",
+      "branch": "Gałąź"
     }
   },
   "pageErrors": {

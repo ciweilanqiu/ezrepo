@@ -1084,7 +1084,12 @@
       "labelsDescription": "Se aplica a los cambios de estado a partir de ahora. El runner necesita un token con permiso para cambiar etiquetas.",
       "error": "No se pudo guardar la configuración.",
       "merges": "Fusionar pull requests aprobadas",
-      "mergesDescription": "Se aplica a las aprobaciones a partir de ahora. El runner solo fusiona el commit aprobado cuando se superan todas las comprobaciones."
+      "mergesDescription": "Se aplica a las aprobaciones a partir de ahora. El runner solo fusiona el commit aprobado cuando se superan todas las comprobaciones.",
+      "agent": "Dejar que un agente planifique las issues aprobadas",
+      "agentDescription": "Se aplica a las aprobaciones a partir de ahora. El agente se ejecuta en un entorno aislado y el runner publica el plan en su propia rama y como comentario en la issue.",
+      "agentProject": "Introduce primero el proyecto en «Agente de programación». Hasta entonces, no se pueden aprobar issues.",
+      "agentTimeLimit": "Límite de tiempo por tarea en minutos",
+      "agentSave": "Guardar límite"
     }
   },
   "securityAlerts": {
@@ -1394,7 +1399,10 @@
       "WITHDRAW": "Retirar aprobación",
       "RECONSIDER": "Reconsiderar",
       "APPROVE_AND_MERGE": "Aprobar y fusionar",
-      "RETRY": "Volver a iniciar"
+      "RETRY": "Volver a iniciar",
+      "APPROVE_AND_PLAN": "Aprobar y crear plan",
+      "APPROVE_PLAN": "Aprobar plan",
+      "REQUEST_CHANGES": "Solicitar cambios"
     },
     "rejected": "Rechazados: {count}",
     "rejectSkipped": "No rechazados porque cambiaron: {count}",
@@ -1417,7 +1425,7 @@
       "REOPENED": "Abierto de nuevo en el proveedor",
       "CHECKS_FAILED": "Una comprobación ha fallado",
       "CHECKS_MISSING": "No apareció ninguna comprobación en una hora",
-      "HEAD_CHANGED": "La pull request tiene un nuevo commit",
+      "HEAD_CHANGED": "La rama tiene un commit nuevo",
       "TARGET_CHANGED": "La rama de destino ha cambiado",
       "CONFLICT": "La pull request tiene conflictos con la rama de destino",
       "CHECKS_NOT_PASSED": "No se han superado todas las comprobaciones o falta una revisión obligatoria",
@@ -1444,7 +1452,11 @@
       "mergeNote": "Tu aprobación solo se aplica a esta versión. El runner la fusiona en cuanto se superan todas las comprobaciones.",
       "mergeFailed": "La pull request no se fusionó",
       "failed": "El último paso ha fallado",
-      "approvalUnavailable": "Aún no se puede aprobar"
+      "approvalUnavailable": "Aún no se puede aprobar",
+      "planNote": "Tu aprobación solo se aplica a esta versión. Un agente crea un plan y después decides sobre él. Todavía no se implementa nada.",
+      "approvePlanNote": "Tu aprobación solo se aplica a este plan. El agente todavía no lo implementa automáticamente.",
+      "agentWaiting": "El plan espera al runner.",
+      "agentWorking": "El agente está trabajando en el plan. Si retiras la aprobación, se detiene."
     },
     "comments": {
       "title": "Comentarios",
@@ -1458,7 +1470,31 @@
     "undoError": "Ya no se puede deshacer.",
     "blockers": {
       "DRAFT": "La pull request es un borrador. Márcala primero como lista para revisión en el proveedor.",
-      "NO_CHECKS": "Aún no se conocen comprobaciones para este commit. Solo se fusionan pull requests con comprobaciones superadas."
+      "NO_CHECKS": "Aún no se conocen comprobaciones para este commit. Solo se fusionan pull requests con comprobaciones superadas.",
+      "NO_PROJECT": "Este repositorio no tiene ningún proyecto de un agente de programación. Un administrador del sistema puede añadirlo en la página del repositorio."
+    },
+    "changeRequest": {
+      "title": "Solicitar cambios",
+      "description": "El agente revisa el plan en el mismo chat.",
+      "label": "¿Qué debe cambiar?",
+      "cancel": "Cancelar",
+      "submit": "Enviar al agente"
+    },
+    "plan": {
+      "title": "Plan",
+      "revision": "Versión {revision}",
+      "select": "Elegir una versión",
+      "comment": "Comentario en la issue",
+      "outdated": "Esta es una versión anterior. Tu decisión se aplica a la más reciente.",
+      "earlier": "Este plan pertenece a una aprobación anterior."
+    },
+    "session": {
+      "title": "Chat con el agente",
+      "description": "Solo puedes abrir el chat en tu red local, en el programa del agente.",
+      "chat": "ID del chat",
+      "copy": "Copiar ID del chat",
+      "lastUsed": "Último uso",
+      "branch": "Rama"
     }
   },
   "pageErrors": {

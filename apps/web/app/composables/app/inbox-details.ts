@@ -3,9 +3,9 @@ import type { MaybeRefOrGetter } from 'vue';
 import { computed, ref, toValue, watch } from 'vue';
 
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
-import type { AvailableWorkItemDecision, WorkItemDetail } from '~/types/api/resources';
+import type { WorkItemDecisionKind, WorkItemDetail } from '~/types/api/resources';
 
-const oppositeDecisions: Partial<Record<AvailableWorkItemDecision, AvailableWorkItemDecision>> = {
+const oppositeDecisions: Partial<Record<WorkItemDecisionKind, WorkItemDecisionKind>> = {
   APPROVE: 'WITHDRAW',
   REJECT: 'RECONSIDER',
   RETRY: 'WITHDRAW',
@@ -30,7 +30,7 @@ export function useInboxDetails(
   const loadError = ref(false);
   /** The last decision was refused because the displayed content was outdated. */
   const outdated = ref(false);
-  const pending = ref<{ id: string; kind: AvailableWorkItemDecision } | null>(null);
+  const pending = ref<{ id: string; kind: WorkItemDecisionKind } | null>(null);
   const deciding = computed(() => (pending.value?.id === item.value?.id ? (pending.value?.kind ?? null) : null));
   let latestRequest = 0;
 
@@ -59,7 +59,7 @@ export function useInboxDetails(
   }
 
   /** Take back a decision with the content that it applied to. */
-  async function undo(decided: WorkItemDetail, kind: AvailableWorkItemDecision): Promise<void> {
+  async function undo(decided: WorkItemDetail, kind: WorkItemDecisionKind): Promise<void> {
     try {
       await api.workItems.decide(decided.id, kind, decided.fingerprint);
     } catch (error) {
@@ -69,7 +69,7 @@ export function useInboxDetails(
     if (toValue(selectedId) === decided.id) await load();
   }
 
-  function announce(decided: WorkItemDetail, kind: AvailableWorkItemDecision): void {
+  function announce(decided: WorkItemDetail, kind: WorkItemDecisionKind): void {
     const opposite = oppositeDecisions[kind];
     const id = `inbox-decision-${decided.id}`;
     toast.add({
@@ -97,13 +97,13 @@ export function useInboxDetails(
   }
 
   /** Decide on the displayed content. */
-  async function decide(kind: AvailableWorkItemDecision): Promise<void> {
+  async function decide(kind: WorkItemDecisionKind, comment?: string): Promise<void> {
     const current = item.value;
     if (!current || pending.value) return;
     pending.value = { id: current.id, kind };
     outdated.value = false;
     try {
-      const { data } = await api.workItems.decide(current.id, kind, current.fingerprint);
+      const { data } = await api.workItems.decide(current.id, kind, current.fingerprint, comment);
       announce(data, kind);
       await onChanged(current.id);
       if (item.value?.id === current.id) item.value = data;

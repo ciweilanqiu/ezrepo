@@ -7,6 +7,8 @@ const emptyPage = {
 
 const repository = {
   aiTimeLimitMinutes: 30,
+  agentTasksEnabledAt: null,
+  agentTimeLimitMinutes: 120,
   codingAgent: 'OPENCODE',
   codingProjectKey: null,
   enabled: true,
@@ -340,6 +342,38 @@ test('turns on merges of approved pull requests', async ({ page }, testInfo) => 
     await expect(merges).toBeInViewport();
     await page.screenshot({ path: testInfo.outputPath(`merges-${width}.png`) });
   }
+});
+
+test('turns on agent tasks and changes their time limit', async ({ page }, testInfo) => {
+  const changes: unknown[] = [];
+  let stored: object = repository;
+  await mockViewerShell(page, 'SYSTEM_ADMIN');
+  await page.route('**/api/v1/repositories/repository-1', (route) => {
+    if (route.request().method() !== 'PATCH') return route.fulfill({ json: stored });
+    const input = route.request().postDataJSON() as { agentTasksEnabled?: boolean; agentTimeLimitMinutes?: number };
+    changes.push(input);
+    stored = {
+      ...stored,
+      ...(input.agentTasksEnabled && { agentTasksEnabledAt: '2026-12-29T08:00:00.000Z' }),
+      ...(input.agentTimeLimitMinutes && { agentTimeLimitMinutes: input.agentTimeLimitMinutes }),
+    };
+    return route.fulfill({ json: stored });
+  });
+  await page.goto('/repositories/repository-1');
+  await page.getByRole('switch', { name: 'Let an agent plan approved issues' }).click();
+  await expect(page.getByText(/Enter the project under “Coding agent” first/u)).toBeVisible();
+  const save = page.getByRole('button', { name: 'Save time limit' });
+  await expect(save).toBeDisabled();
+  await page.getByLabel('Time limit per task in minutes').fill('60');
+  await page.getByLabel('Time limit per task in minutes').blur();
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ height: 800, width });
+    await save.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath(`agent-tasks-${width}.png`) });
+  }
+  await save.click();
+  await expect(save).toBeDisabled();
+  expect(changes).toEqual([{ agentTasksEnabled: true }, { agentTimeLimitMinutes: 60 }]);
 });
 
 test('shows the permission error without loading repository activity', async ({ page }) => {
