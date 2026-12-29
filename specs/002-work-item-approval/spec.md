@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Draft, waiting for review
+**Status**: Accepted for task generation on 2026-12-29
 
 **Input**: User description: "New issues get the status NEW. A dashboard lets me approve new issues and pull requests, optimized for mobile devices and built like an email inbox on the desktop. n8n fetches approved items and handles them, for example by merging a pull request or by passing a prompt to an agent in OpenChamber. Prompts are editable in ezRepo. Status is mirrored with configurable labels such as `ezrepo-approved` and `ezrepo-planned`. Each repository stores a project reference, each issue a chat reference, and issues are linked to their pull requests. Notifications summarize what is new and what was completed, and report automated status changes. n8n and OpenChamber are only reachable on the local network. n8n authenticates with API tokens whose permissions the user selects and which never exceed the user's own rights."
 

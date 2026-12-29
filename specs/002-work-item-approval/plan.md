@@ -110,7 +110,7 @@ specs/002-work-item-approval/
 ├── contracts/
 │   ├── inbox-ui.md
 │   └── runner-api.md
-└── tasks.md                 # Created after the plan is approved
+└── tasks.md                 # Ordered implementation tasks
 ```
 
 ### Source Code (repository root)

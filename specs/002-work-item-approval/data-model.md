@@ -12,7 +12,7 @@ Each model and enum gets its own Prisma schema file. All models have `id`, `crea
 | `NotificationEventType` | Add `WORK_ITEM_ACTION_REQUIRED` and `WORK_ITEM_STATUS_CHANGED`                                                                                 |
 | `NotificationDelivery`  | Add `workItemId`                                                                                                                               |
 
-`codingProjectKey` stays the project reference. The runner API now returns it with the assigned repositories.
+`Repository` keeps its `codingProjectKey` as the project reference. The runner API now returns it with the assigned repositories.
 
 Default labels are `ezrepo-approved`, `ezrepo-planned`, `ezrepo-in-progress`, `ezrepo-in-review`, `ezrepo-done`, `ezrepo-rejected`, and `ezrepo-failed`. `NEW` has none. Names must be unique, without commas, and have at most 50 characters.
 
