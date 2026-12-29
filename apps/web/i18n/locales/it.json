@@ -168,7 +168,11 @@
     "repository": "Repository",
     "search": "Cerca elementi",
     "searchPlaceholder": "Cerca numero o titolo",
-    "states": { "CLOSED": "Chiusa", "MERGED": "Unita", "OPEN": "Aperta" },
+    "states": {
+      "CLOSED": "Chiusa",
+      "MERGED": "Unita",
+      "OPEN": "Aperta"
+    },
     "summary": "Panoramica lavoro",
     "updatedFrom": "Aggiornato dal",
     "updatedTo": "Aggiornato al",
@@ -578,7 +582,10 @@
     "runningWorkflows": "In esecuzione: {count}"
   },
   "users": {
-    "authProviders": { "LOCAL": "Locale", "OIDC": "OpenID Connect" },
+    "authProviders": {
+      "LOCAL": "Locale",
+      "OIDC": "OpenID Connect"
+    },
     "columns": {
       "actions": "Azioni",
       "authProvider": "Autenticazione",
@@ -754,7 +761,9 @@
       "WORKFLOW_RUN_SUCCEEDED": "Workflow succeeded",
       "PACKAGE_UPDATE_AVAILABLE": "Nuova versione del pacchetto disponibile",
       "UPDATE_ACTION_REQUIRED": "L'aggiornamento richiede una tua decisione",
-      "UPDATE_COMPLETED": "Aggiornamento completato"
+      "UPDATE_COMPLETED": "Aggiornamento completato",
+      "WORK_ITEM_ACTION_REQUIRED": "Una issue o pull request richiede la tua decisione",
+      "WORK_ITEM_STATUS_CHANGED": "Lo stato di una issue o pull request è cambiato automaticamente"
     },
     "historyView": {
       "attemptNumber": "Attempt {count}",
@@ -794,17 +803,26 @@
     "loadError": "Impossibile caricare i dati delle notifiche.",
     "preview": {
       "action": "Preview matching runs",
-      "ERROR": { "description": "The preview could not be loaded.", "title": "Preview failed" },
+      "ERROR": {
+        "description": "The preview could not be loaded.",
+        "title": "Preview failed"
+      },
       "INSUFFICIENT_PERMISSION": {
         "description": "System administrator permission is required to preview notification rules.",
         "title": "Insufficient permission"
       },
-      "MATCHES": { "description": "{count} recent workflow runs match this rule.", "title": "Matching runs" },
+      "MATCHES": {
+        "description": "{count} recent workflow runs match this rule.",
+        "title": "Matching runs"
+      },
       "NEVER_SYNCHRONIZED": {
         "description": "The selected repositories have not been synchronized yet.",
         "title": "No synchronized data"
       },
-      "NO_RESULTS": { "description": "No recent workflow runs match this rule.", "title": "No results" },
+      "NO_RESULTS": {
+        "description": "No recent workflow runs match this rule.",
+        "title": "No results"
+      },
       "PARTIAL": {
         "description": "{count} matches are shown, but some repository data is unavailable or stale.",
         "title": "Partial data"
@@ -942,7 +960,12 @@
       "neverSynced": "This repository has never been synchronized.",
       "stale": "Repository data is stale",
       "staleDescription": "The last successful synchronization is older than the configured {interval}-minute polling interval.",
-      "status": { "FAILED": "Failed", "IDLE": "Idle", "PENDING": "Pending", "RUNNING": "Running" },
+      "status": {
+        "FAILED": "Failed",
+        "IDLE": "Idle",
+        "PENDING": "Pending",
+        "RUNNING": "Running"
+      },
       "title": "Synchronization"
     },
     "unauthorized": "This repository was not found or is not available to you.",
@@ -1022,7 +1045,11 @@
       "MEDIUM": "Medium",
       "UNKNOWN": "Unknown"
     },
-    "states": { "DISMISSED": "Dismissed", "OPEN": "Open", "RESOLVED": "Resolved" },
+    "states": {
+      "DISMISSED": "Dismissed",
+      "OPEN": "Open",
+      "RESOLVED": "Resolved"
+    },
     "title": "Alerts",
     "unavailable": "Unavailable data",
     "unavailableDescription": "{count} repositories do not currently expose this alert type. Other synchronized data remains available."
@@ -1246,5 +1273,98 @@
     "codingProjectInvalid": "Usa lettere, cifre, punti, trattini e trattini bassi.",
     "aiTimeLimit": "Limite di tempo in minuti",
     "saveSettings": "Salva impostazioni IA"
+  },
+  "inbox": {
+    "title": "Posta in arrivo",
+    "kinds": {
+      "ISSUE": "Issue",
+      "PULL_REQUEST": "PR"
+    },
+    "views": {
+      "NEEDS_DECISION": "Da decidere",
+      "IN_PROGRESS": "In corso",
+      "FINISHED": "Conclusi"
+    },
+    "filters": {
+      "type": "Tipo",
+      "allTypes": "Tutti i tipi",
+      "allRepositories": "Tutti i repository"
+    },
+    "states": {
+      "NEW": "Nuovo",
+      "APPROVED": "Approvato",
+      "PLANNED": "Pianificato",
+      "IN_PROGRESS": "In corso",
+      "IN_REVIEW": "In revisione",
+      "DONE": "Completato",
+      "REJECTED": "Rifiutato",
+      "FAILED": "Non riuscito"
+    },
+    "packageUpdate": "Aggiornamento pacchetti",
+    "empty": {
+      "NEEDS_DECISION": "Nulla attende una tua decisione.",
+      "IN_PROGRESS": "Non c’è nulla in corso.",
+      "FINISHED": "Non c’è ancora nulla di concluso."
+    },
+    "emptyFiltered": "Nessuna voce corrisponde a questi filtri.",
+    "clearFilters": "Cancella filtri",
+    "loadError": "Impossibile caricare la posta in arrivo.",
+    "retry": "Riprova",
+    "loadMore": "Carica altro",
+    "select": "Seleziona {title}",
+    "selected": "{count} selezionati",
+    "clearSelection": "Annulla selezione",
+    "actions": {
+      "REJECT": "Rifiuta",
+      "APPROVE": "Approva",
+      "WITHDRAW": "Revoca approvazione",
+      "RECONSIDER": "Riconsidera"
+    },
+    "rejected": "Rifiutati: {count}",
+    "rejectSkipped": "Non rifiutati perché modificati: {count}",
+    "decisionError": "Impossibile salvare la decisione.",
+    "decisions": {
+      "APPROVE": "Approvato",
+      "REJECT": "Rifiutato",
+      "WITHDRAW": "Approvazione revocata",
+      "RECONSIDER": "Riaperto per una decisione",
+      "APPROVE_PLAN": "Piano approvato",
+      "REQUEST_CHANGES": "Modifiche richieste",
+      "RETRY": "Riavviato"
+    },
+    "reasons": {
+      "FOUND": "Trovato",
+      "CONTENT_CHANGED": "Approvazione scaduta perché il contenuto è cambiato",
+      "ACCESS_LOST": "Approvazione scaduta perché l’utente non ha più accesso",
+      "CLOSED": "Chiuso presso il provider",
+      "MERGED": "Unito",
+      "REOPENED": "Riaperto presso il provider"
+    },
+    "details": {
+      "select": "Seleziona una voce per leggerla.",
+      "loadError": "Impossibile caricare questa voce.",
+      "by": "di {name}",
+      "deletedUser": "Utente eliminato",
+      "assignees": "Assegnato a",
+      "changes": "Modifiche",
+      "branches": "{source} in {target}",
+      "approveNote": "La tua approvazione vale solo per questa versione. Scade se il contenuto cambia. Senza automazione non ha altri effetti.",
+      "packageUpdate": "Questa pull request fa parte di un aggiornamento pacchetti. Decidi lì.",
+      "openPackageUpdate": "Apri aggiornamento pacchetti",
+      "changedTitle": "Questa voce è cambiata",
+      "changedDescription": "La tua decisione non è stata salvata. Controlla il contenuto attuale e decidi di nuovo.",
+      "history": "Cronologia",
+      "openInInbox": "Apri nella posta in arrivo"
+    },
+    "comments": {
+      "title": "Commenti",
+      "empty": "Non ci sono ancora commenti.",
+      "truncated": "Non sono mostrati tutti i commenti. Leggi gli altri presso il provider.",
+      "UNSUPPORTED": "I commenti di questo provider non sono ancora supportati. Leggili presso il provider.",
+      "RATE_LIMITED": "Il provider sta limitando le richieste. Riprova più tardi.",
+      "UNAVAILABLE": "Impossibile caricare i commenti."
+    },
+    "undo": "Annulla",
+    "undoError": "Non è più possibile annullare."
   }
 }
