@@ -3,7 +3,8 @@
 //
 // Input:  standard input with one line of JSON, followed by a Git bundle. When it ends, the runner cancelled the task.
 // Output: one JSON object with the chat, the summary, and the changed files, or with TIME_LIMIT or SESSION_FAILED
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
@@ -79,7 +80,8 @@ function removeOldWorktrees(directory, current) {
   const oldest = Date.now() - 30 * 24 * 60 * 60 * 1_000;
   for (const name of readdirSync(`${directory}.ezrepo`)) {
     const path = join(`${directory}.ezrepo`, name);
-    if (path !== current && statSync(path).mtimeMs < oldest) rmSync(path, { force: true, recursive: true });
+    if (!name.endsWith('.json') && path !== current && statSync(path).mtimeMs < oldest)
+      rmSync(path, { force: true, recursive: true });
   }
 }
 
@@ -200,7 +202,166 @@ async function runOpenCode(task, worktree, setSession) {
   }
 }
 
-const agents = { OPENCODE: runOpenCode };
+/** Stop all programs that a tool started. Tools give their shells an own process group, but the environment stays. */
+function killPrograms(marker) {
+  for (const pid of readdirSync('/proc').filter((name) => /^\d+$/.test(name))) {
+    try {
+      if (readFileSync(`/proc/${pid}/environ`, 'utf8').split('\0').includes(marker))
+        process.kill(Number(pid), 'SIGKILL');
+    } catch {
+      // The program has ended or belongs to the system.
+    }
+  }
+}
+
+/**
+ * Run a command-line tool in the worktree with the prompt as its input.
+ *
+ * `onLine` gets every line of the output. When the task is interrupted, the tool can store its chat first.
+ */
+async function runTool(command, args, { env, input, onLine, worktree }) {
+  const marker = `EZREPO_TASK=${randomUUID()}`;
+  const child = spawn(command, args, {
+    cwd: worktree,
+    env: { ...process.env, ...env, EZREPO_TASK: marker.slice(marker.indexOf('=') + 1) },
+  });
+  let timer;
+  const interrupt = () => {
+    child.kill('SIGTERM');
+    timer = setTimeout(() => child.kill('SIGKILL'), 5_000);
+  };
+  stop.signal.addEventListener('abort', interrupt);
+  let errors = '';
+  let rest = '';
+  child.stderr.setEncoding('utf8').on('data', (text) => (errors = (errors + text).slice(-20_000)));
+  child.stdout.setEncoding('utf8').on('data', (text) => {
+    const lines = (rest + text).split('\n');
+    rest = lines.pop();
+    lines.forEach(onLine);
+  });
+  // The tool may end without reading its input.
+  child.stdin.on('error', () => undefined).end(input);
+  try {
+    const code = await new Promise((resolve, reject) => {
+      child.on('error', reject);
+      // Programs in the background would keep the output open.
+      child.on('exit', () => killPrograms(marker));
+      child.on('close', resolve);
+      if (stop.signal.aborted) interrupt();
+    });
+    if (rest) onLine(rest);
+    if (stop.signal.aborted) throw new Error('Interrupted');
+    return { code, errors };
+  } finally {
+    clearTimeout(timer);
+    stop.signal.removeEventListener('abort', interrupt);
+  }
+}
+
+/** Parse a line of JSON. Tools also print other text. */
+function parseLine(line) {
+  try {
+    return JSON.parse(line) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** Perform one prompt with Claude Code. */
+async function runClaude({ model }, options) {
+  // Claude Code removes chats after 30 days by default, but an approval can take longer.
+  const settings = JSON.stringify({ cleanupPeriodDays: 3_650 });
+  const args = ['-p', '--output-format', 'json', '--permission-mode', 'bypassPermissions', '--settings', settings];
+  if (model) args.push('--model', model);
+  const sessionId = options.sessionId ?? randomUUID();
+  args.push(options.sessionId ? '--resume' : '--session-id', sessionId);
+  options.setSession(sessionId);
+  let result = {};
+  const { code, errors } = await runTool('claude', args, {
+    ...options,
+    onLine: (line) => {
+      const event = parseLine(line);
+      if (event.type === 'result') result = event;
+    },
+  });
+  if (options.sessionId && errors.includes('No conversation found')) return { isMissing: true };
+  return { isFailed: code !== 0 || result.is_error !== false, message: result.result ?? errors };
+}
+
+/** Perform one prompt with Codex. The container replaces the sandbox of Codex, which cannot start in it. */
+async function runCodex({ model }, options) {
+  const args = ['exec', '--json', '--dangerously-bypass-approvals-and-sandbox'];
+  if (model) args.push('--model', model);
+  if (options.sessionId) args.push('resume', options.sessionId);
+  let last = {};
+  const { code, errors } = await runTool('codex', [...args, '-'], {
+    ...options,
+    onLine: (line) => {
+      const event = parseLine(line);
+      if (event.type === 'thread.started') options.setSession(event.thread_id);
+      if (event.type?.startsWith('turn.')) last = event;
+    },
+  });
+  if (options.sessionId && errors.includes('no rollout found')) return { isMissing: true };
+  const isFailed = code !== 0 || last.type !== 'turn.completed';
+  return { isFailed, message: last.error?.message ?? errors };
+}
+
+/**
+ * Perform one prompt with the script of the administrator.
+ *
+ * The script gets the prompt as its input and the chat to continue in EZREPO_SESSION_ID. Its first line of output is the
+ * ID of the chat. Exit code 44 means that the chat does not exist anymore.
+ */
+async function runCustom({ command }, options) {
+  if (!Array.isArray(command)) throw new Error('The command of the custom agent is not configured.');
+  let isKnown = false;
+  const { code, errors } = await runTool(command[0], command.slice(1), {
+    ...options,
+    env: { EZREPO_SESSION_ID: options.sessionId ?? '' },
+    onLine: (line) => {
+      if (!isKnown) options.setSession(line.trim());
+      isKnown = true;
+    },
+  });
+  if (options.sessionId && code === 44) return { isMissing: true };
+  return { isFailed: code !== 0, message: errors };
+}
+
+/**
+ * Use a tool that performs one prompt per call.
+ *
+ * These tools do not report the directory of a chat, so a note beside the worktree connects both.
+ */
+function withTool(run) {
+  return async (task, worktree, setSession) => {
+    const notePath = `${worktree}.json`;
+    const note = existsSync(notePath) ? readFileSync(notePath, 'utf8') : '';
+    const createNote = (id) => JSON.stringify({ agent: task.agent, sessionId: id });
+    const isKnown = Boolean(task.sessionId) && note === createNote(task.sessionId);
+    const options = {
+      setSession: (id) => {
+        setSession(id);
+        writeFileSync(notePath, createNote(id));
+      },
+      worktree,
+    };
+    let result = { isMissing: true };
+    if (isKnown) {
+      setSession(task.sessionId);
+      result = await run(task, { ...options, input: createPrompt(task, false), sessionId: task.sessionId });
+    }
+    if (result.isMissing) result = await run(task, { ...options, input: createPrompt(task, true), sessionId: null });
+    if (result.isFailed) throw new SessionError('SESSION_FAILED', result.message);
+  };
+}
+
+const agents = {
+  CLAUDE: withTool(runClaude),
+  CODEX: withTool(runCodex),
+  CUSTOM: withTool(runCustom),
+  OPENCODE: runOpenCode,
+};
 
 /** List the files that differ from the base commit, also when the agent created commits. */
 function collectChanges({ baseSha }, worktree) {

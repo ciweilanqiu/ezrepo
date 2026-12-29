@@ -15,6 +15,41 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
+/** Performs a prompt like Claude Code, Codex, or a custom script. Chats are files. */
+const fakeTool = `#!/usr/bin/env node
+const { spawn } = require('node:child_process');
+const { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
+const [name, args] = [process.argv[1].split('/').at(-1), process.argv.slice(2)];
+const input = readFileSync(0, 'utf8');
+const after = (flag) => args[args.indexOf(flag) + 1];
+const resumed = { claude: args.includes('--resume') && after('--resume'), codex: args.includes('resume') && after('resume') }[name]
+  ?? process.env.EZREPO_SESSION_ID;
+appendFileSync(process.env.TOOL_CALLS, JSON.stringify({ args, input, resumed: resumed || null }) + '\\n');
+const chats = process.env.TOOL_CALLS + '-chats';
+mkdirSync(chats, { recursive: true });
+if (resumed && !existsSync(chats + '/' + resumed)) {
+  console.error({ claude: 'No conversation found with session ID: x', codex: 'Error: no rollout found for thread id x' }[name] ?? 'missing');
+  process.exit(name === 'custom' ? 44 : 1);
+}
+const id = resumed || (name === 'claude' ? after('--session-id') : name + '-' + Date.now());
+writeFileSync(chats + '/' + id, '');
+if (name === 'codex') console.log(JSON.stringify({ thread_id: id, type: 'thread.started' }));
+if (name === 'custom') console.log(id);
+if (input.includes('HANG')) {
+  // A shell of the tool in an own process group.
+  const shell = spawn('sleep', ['60'], { detached: true, stdio: 'ignore' });
+  writeFileSync(process.env.TOOL_CALLS + '-shell', String(shell.pid));
+  setInterval(() => undefined, 1000);
+} else {
+  const failed = input.includes('FAIL');
+  mkdirSync('.ezrepo', { recursive: true });
+  writeFileSync('.ezrepo/result.md', 'Plan of ' + name);
+  if (name === 'claude') console.log(JSON.stringify({ is_error: failed, result: 'text', session_id: id, type: 'result' }));
+  if (name === 'codex') console.log(JSON.stringify({ type: failed ? 'turn.failed' : 'turn.completed' }));
+  if (name === 'custom') console.log('Finished');
+  if (name === 'custom' && failed) process.exit(1);
+}
+`;
 const integration = resolve(process.cwd(), '../../integrations/n8n');
 const branchName = 'ezrepo/issue-42-1a2b3c4d';
 const issueUrl = 'https://github.test/owner/repository/issues/42';
@@ -479,6 +514,84 @@ describe('runner scripts for agent tasks', () => {
     await expect(perform(task)).resolves.toEqual({ errorCode: 'NOT_ALLOWED', outcome: 'FAILED' });
     expect(sessions.size).toBe(0);
     expectNothingPublished();
+  });
+
+  describe.each([
+    ['CLAUDE', 'claude'],
+    ['CODEX', 'codex'],
+    ['CUSTOM', 'custom'],
+  ])('%s', (codingAgent, name) => {
+    let calls: string;
+
+    beforeEach(() => {
+      calls = join(base, 'calls');
+      const tool = join(base, 'tools', name);
+      write(base, `tools/${name}`, fakeTool);
+      chmodSync(tool, 0o755);
+      const env = readFileSync(join(base, 'agent.env'), 'utf8');
+      write(base, 'agent.env', `${env}\nexport TOOL_CALLS=${calls} PATH=${join(base, 'tools')}:$PATH`);
+      configure({
+        projects: [
+          { agent: codingAgent, directory: 'shop', key: 'shop', ...(name === 'custom' && { command: [tool] }) },
+        ],
+      });
+    });
+
+    /** Read the calls of the tool. */
+    function readCalls(): { args: string[]; input: string; resumed: string | null }[] {
+      return readFileSync(calls, 'utf8')
+        .trim()
+        .split('\n')
+        .map((line) => JSON.parse(line) as { args: string[]; input: string; resumed: string | null });
+    }
+
+    it('continues the chat of the first prompt', async () => {
+      const first = await perform({ codingAgent });
+      const second = await perform({
+        codingAgent,
+        expectedHeadSha: first.headSha,
+        planBody: 'The current plan',
+        sessionId: first.session!.id,
+      });
+
+      expect(first).toMatchObject({ outcome: 'SUCCEEDED', plan: { body: `Plan of ${name}` } });
+      expect(second.session).toEqual({ agent: codingAgent, id: first.session!.id });
+      expect(readCalls().map(({ resumed }) => resumed)).toEqual([null, first.session!.id]);
+      expect(readCalls()[1]!.input).not.toContain('The current plan');
+      expect(readCalls().some(({ args }) => args.join(' ').includes('Plan the issue'))).toBe(false);
+    });
+
+    it('starts a new chat for a missing and for a foreign one', async () => {
+      const first = await perform({ codingAgent });
+      rmSync(`${calls}-chats`, { recursive: true });
+      const task = { codingAgent, expectedHeadSha: first.headSha, planBody: 'The current plan' };
+
+      const second = await perform({ ...task, sessionId: first.session!.id });
+      const third = await perform({ ...task, expectedHeadSha: second.headSha, sessionId: 'foreign' });
+
+      expect(readCalls().map(({ resumed }) => resumed)).toEqual([null, first.session!.id, null, null]);
+      expect(readCalls()[2]!.input).toContain('The current plan');
+      expect(second.session!.id).not.toBe(first.session!.id);
+      expect(third.session!.id).not.toBe(second.session!.id);
+    });
+
+    it('stops all programs at the time limit and keeps the chat', async () => {
+      const result = await perform({ codingAgent, prompt: 'HANG', timeLimitSeconds: 1 });
+
+      expect(result).toMatchObject({ errorCode: 'TIME_LIMIT', session: { agent: codingAgent } });
+      const shell = Number(readFileSync(`${calls}-shell`, 'utf8'));
+      const status = join('/proc', String(shell), 'status');
+      expect(!existsSync(status) || /State:\sZ/.test(readFileSync(status, 'utf8'))).toBe(true);
+      expectNothingPublished();
+    });
+
+    it('reports a failed prompt and refuses a project of another agent', async () => {
+      await expect(perform({ codingAgent, prompt: 'FAIL' })).resolves.toMatchObject({ errorCode: 'SESSION_FAILED' });
+      await expect(perform()).resolves.toEqual({ errorCode: 'NOT_ALLOWED', outcome: 'FAILED' });
+      // ezRepo cannot choose the program or the directory.
+      await perform({ codingAgent, command: ['touch', join(base, 'hacked')], directory: '../other' });
+      expect(existsSync(join(base, 'hacked')) || existsSync(join(base, 'other'))).toBe(false);
+    });
   });
 
   it('refuses unsafe arguments', async () => {

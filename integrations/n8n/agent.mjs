@@ -165,6 +165,7 @@ async function prepare() {
       baseSha,
       branchName: task.branchName,
       bundleBytes: readFileSync(bundle).length,
+      command: project.command,
       directory: project.directory,
       model: project.model,
       planBody: task.planBody,
