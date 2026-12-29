@@ -99,6 +99,20 @@ pnpm docs:build
 pnpm changeset status
 ```
 
+The browser tests of the web application run against a production build and answer all API requests themselves:
+
+```bash
+pnpm --dir apps/web exec playwright install chromium
+pnpm --dir apps/web build
+PORT=3000 node apps/web/.output/server/index.mjs
+```
+
+Then run the tests in a second terminal:
+
+```bash
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm --dir apps/web e2e
+```
+
 ## Changesets and releases
 
 ezRepo uses one private root package and Changesets for release management.

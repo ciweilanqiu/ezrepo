@@ -103,6 +103,8 @@ for (const [locale, label] of [
       const tabs = page.getByRole('tab');
       await expect(tabs).toHaveText([/128/, /27/, /1234/]);
       await expect(tabs.first()).toContainText(label);
+      // The replacement font is wider and is only visible until the font of the application is loaded.
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
       for (const tab of await tabs.all()) {
         await tab.click();
         await expect(tab).toHaveAttribute('aria-selected', 'true');
@@ -111,7 +113,13 @@ for (const [locale, label] of [
           const box = (await text.boundingBox())!;
           expect(box.x).toBeGreaterThanOrEqual(tabBox.x);
           expect(box.x + box.width).toBeLessThanOrEqual(tabBox.x + tabBox.width);
-          expect(await text.evaluate((element) => element.scrollWidth <= element.offsetWidth)).toBe(true);
+          // Exact widths, because the browser rounds `scrollWidth` and `offsetWidth` depending on the position.
+          const contentWidth = await text.evaluate((element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            return range.getBoundingClientRect().width;
+          });
+          expect(contentWidth, `width of "${await text.textContent()}"`).toBeLessThanOrEqual(box.width + 0.1);
         }
       }
       const list = (await page.getByRole('tablist').boundingBox())!;
