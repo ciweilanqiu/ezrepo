@@ -38,6 +38,7 @@ model Repository {
   workItemSyncCursors      WorkItemSyncCursor[]
   workItemLabels           WorkItemLabel[]
   workItems                WorkItem[]
+  promptTemplates          PromptTemplate[]
   issues                   Issue[]
   pullRequests             PullRequest[]
   workflowFilters          WorkflowFilter[]

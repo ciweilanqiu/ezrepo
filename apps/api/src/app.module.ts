@@ -14,6 +14,7 @@ import { IssuesModule } from './modules/issues/issues.module.js';
 import { McpModule } from './modules/mcp/mcp.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { PackageUpdatesModule } from './modules/package-updates/package-updates.module.js';
+import { PromptTemplatesModule } from './modules/prompt-templates/prompt-templates.module.js';
 import { ProvidersModule } from './modules/providers/providers.module.js';
 import { PullRequestsModule } from './modules/pull-requests/pull-requests.module.js';
 import { RepositoriesModule } from './modules/repositories/repositories.module.js';
@@ -44,6 +45,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     RunnersModule,
     SettingsModule,
     SecurityAlertsModule,
+    PromptTemplatesModule,
     ProvidersModule,
     PullRequestsModule,
     JobsModule,
