@@ -9,11 +9,12 @@ import {
 import { Prisma, WorkItemTaskKind, WorkItemTaskStatus } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { ApiTokenPermission } from '../api-tokens/api-token-permissions.js';
+import { AgentTaskService, type AgentTaskPayload } from '../work-item-workflow/agent-task.service.js';
 import type { LabelTaskPayload } from '../work-item-workflow/label-mirror.service.js';
 import { WorkItemProgressService } from '../work-item-workflow/work-item-progress.service.js';
 import { WorkItemTransitionService } from '../work-item-workflow/work-item-transition.service.js';
 import { WorkItemTaskDto, workItemTaskInclude, type WorkItemTaskResultDto } from './dto/work-item-task.dto.js';
-import { type RunnerAccess, whereRunnerRepository } from './runner-access.js';
+import { whereRunnerRepository, type RunnerAccess } from './runner-access.js';
 import { assertLease, leaseExpiry, leaseNext } from './runner-lease.js';
 
 /** Permission that a token needs for each kind of task. */
@@ -33,11 +34,13 @@ export class WorkItemTasksService {
    * @param prisma - Database client used for persisted application state.
    * @param progress - Service returning items without a valid approval to the inbox.
    * @param transitions - Service applying status changes.
+   * @param agentTasks - Service storing the results of agents.
    */
   constructor(
     private readonly prisma: PrismaService,
     private readonly progress: WorkItemProgressService,
     private readonly transitions: WorkItemTransitionService,
+    private readonly agentTasks: AgentTaskService,
   ) {}
 
   /**
@@ -90,11 +93,12 @@ export class WorkItemTasksService {
             )
           )
           AND (
-            "task"."kind" <> 'MERGE'
-            -- Tasks from before the activation stay unused, also when merges were disabled in the meantime.
+            "task"."kind" = 'LABEL'
+            -- Tasks from before the activation stay unused, also when it was disabled in the meantime.
             OR EXISTS (
               SELECT 1 FROM "work_item_decisions" AS "decision"
-              WHERE "decision"."id" = "task"."decisionId" AND "decision"."createdAt" >= "repository"."mergesEnabledAt"
+              WHERE "decision"."id" = "task"."decisionId" AND "decision"."createdAt" >=
+                CASE "task"."kind" WHEN 'MERGE' THEN "repository"."mergesEnabledAt" ELSE "repository"."agentTasksEnabledAt" END
             )
           )
           AND (
@@ -170,8 +174,19 @@ export class WorkItemTasksService {
       if (task.kind === WorkItemTaskKind.LABEL) {
         const { addLabel } = task.payload as unknown as LabelTaskPayload;
         if (!failed) await transaction.workItem.update({ data: { appliedLabel: addLabel }, where: { id: item.id } });
-      } else if (failed)
+        return;
+      }
+      const isPlan = task.kind === WorkItemTaskKind.PLAN;
+      if (!isPlan && (result.headSha || result.plan || result.session))
+        throw new BadRequestException('Only an agent task has a commit, a plan, or a chat.');
+      const payload = task.payload as unknown as AgentTaskPayload;
+      if (isPlan && result.session) await this.agentTasks.storeSession(transaction, item.id, payload, result.session);
+      if (failed) {
         await this.transitions.apply(transaction, item, { type: 'TASK_FAILED' }, { reason: result.errorCode! });
+      } else if (isPlan) {
+        await this.agentTasks.storePlan(transaction, item, payload, result);
+        await this.transitions.apply(transaction, item, { type: 'PLAN_REPORTED' }, {});
+      }
     });
   }
 

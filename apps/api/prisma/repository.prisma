@@ -14,6 +14,9 @@ model Repository {
   labelsEnabledAt          DateTime?
   /// Null while merges are disabled. Only later approvals start a merge.
   mergesEnabledAt          DateTime?
+  /// Null while agent tasks are disabled. Only later decisions start an agent.
+  agentTasksEnabledAt      DateTime?
+  agentTimeLimitMinutes    Int         @default(120)
   codingAgent              CodingAgent @default(OPENCODE)
   codingProjectKey         String?
   aiTimeLimitMinutes       Int         @default(30)

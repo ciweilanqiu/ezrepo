@@ -14,6 +14,11 @@ model WorkItem {
   approvedHeadSha      String?              @db.VarChar(64)
   /// Approved target branch of a pull request.
   approvedTargetBranch String?              @db.VarChar(1024)
+  /// Title and description of an approved issue at the time of the approval.
+  approvedTitle        String?
+  approvedBody         String?              @db.Text
+  /// Branch of the runner for an approved issue. Every approval gets a new one.
+  branchName           String?              @db.VarChar(255)
   /// Label that a runner set last at the provider.
   appliedLabel         String?              @db.VarChar(50)
   /// Null until channels were notified about an automatic change to the current state.
@@ -32,8 +37,10 @@ model WorkItem {
   updateRequestId     String?        @db.Uuid
   updateRequest       UpdateRequest? @relation(fields: [updateRequestId], references: [id], onDelete: SetNull)
 
+  agentSession           AgentSession?
   decisions              WorkItemDecision[]
   notificationDeliveries NotificationDelivery[]
+  plans                  WorkItemPlan[]
   tasks                  WorkItemTask[]
   transitions            WorkItemTransition[]
 

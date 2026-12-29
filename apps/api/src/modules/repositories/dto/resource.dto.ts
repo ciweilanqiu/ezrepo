@@ -96,6 +96,14 @@ export class RepositoryDto {
     nullable: true,
   })
   mergesEnabledAt!: Date | null;
+  @ApiPropertyOptional({
+    description: 'Time since which approvals of issues let the external runner start an agent.',
+    format: 'date-time',
+    nullable: true,
+  })
+  agentTasksEnabledAt!: Date | null;
+  @ApiProperty({ description: 'Maximum duration of an agent task in minutes.', maximum: 480, minimum: 5 })
+  agentTimeLimitMinutes!: number;
   @ApiProperty({ description: 'Program that the external runner uses for coding tasks.', enum: CodingAgent })
   codingAgent!: CodingAgent;
   @ApiPropertyOptional({ description: 'Name of the coding project that the external runner uses.', nullable: true })
@@ -139,6 +147,8 @@ export class RepositoryDto {
         updatesEnabled: model.updatesEnabled,
         labelsEnabledAt: model.labelsEnabledAt,
         mergesEnabledAt: model.mergesEnabledAt,
+        agentTasksEnabledAt: model.agentTasksEnabledAt,
+        agentTimeLimitMinutes: model.agentTimeLimitMinutes,
         codingAgent: model.codingAgent,
         codingProjectKey: model.codingProjectKey,
         aiTimeLimitMinutes: model.aiTimeLimitMinutes,

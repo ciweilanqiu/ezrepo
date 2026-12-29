@@ -104,6 +104,8 @@ describe('RepositoriesController', () => {
       updatesEnabled: false,
       labelsEnabledAt: null,
       mergesEnabledAt: null,
+      agentTasksEnabledAt: null,
+      agentTimeLimitMinutes: 120,
       codingAgent: 'OPENCODE',
       codingProjectKey: null,
       aiTimeLimitMinutes: 30,
@@ -188,6 +190,8 @@ describe('RepositoriesController', () => {
     const repository = {
       enabled: true,
       updatesEnabled: false,
+      agentTasksEnabledAt: null,
+      agentTimeLimitMinutes: 120,
       codingAgent: 'OPENCODE',
       codingProjectKey: null,
       aiTimeLimitMinutes: 30,
