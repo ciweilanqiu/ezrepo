@@ -133,7 +133,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 - [x] T025 [US4] Add the isolated agent environment in `integrations/n8n/agent/`, with a Compose file, the network allowlist, and a check script.
   - Depends on: T020. Requirements: FR-023.
   - Acceptance: The check script proves that ezRepo, n8n, other local hosts, and provider credentials are not reachable from the shell of the agent, and that a package registry is. It fails if one rule is missing.
-- [ ] T026 [US4] Add the agent workflow in `integrations/n8n/agent.json` and `integrations/n8n/agent.mjs`: worktree, session, time limit, checked result, branch, and comment on the issue. Share the checks with `integrations/n8n/ai-repair.mjs`.
+- [x] T026 [US4] Add the agent workflow in `integrations/n8n/agent.json` and `integrations/n8n/agent.mjs`: worktree, session, time limit, checked result, branch, and comment on the issue. Share the checks with `integrations/n8n/ai-repair.mjs`.
   - Depends on: T023, T025. Requirements: FR-014, FR-021, FR-022, FR-023.
   - Acceptance: Script tests with a scripted model cover a success, a second prompt, a missing session, a foreign session, the time limit, a cancelled task, a changed workflow, a symbolic link, and a repeated comment. A discarded result leaves nothing at the provider.
 - [ ] T033 [US4] Add adapters for Claude Code, Codex, and a custom script in `integrations/n8n/agent.mjs`, and map agent and project reference to a command and a directory in the configuration of the runner.

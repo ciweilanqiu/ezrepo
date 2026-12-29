@@ -17,8 +17,13 @@ const job = {
 };
 
 /** Run the script of one Code node with the supplied input and outputs of earlier nodes. */
-function runCode(name: string, input: object, outputs: Record<string, object[]>): { json: Record<string, unknown> }[] {
-  const code = workflow.nodes.find((node) => node.name === name)?.parameters.jsCode;
+function runCode(
+  name: string,
+  input: object,
+  outputs: Record<string, object[]>,
+  nodes = workflow.nodes,
+): { json: Record<string, unknown> }[] {
+  const code = nodes.find((node) => node.name === name)?.parameters.jsCode;
   const wrap = (items: object[]) => {
     const wrapped = items.map((json) => ({ json }));
     return { all: () => wrapped, first: () => wrapped[0] };
@@ -94,5 +99,65 @@ describe('n8n update workflow', () => {
       nodes.filter(({ name }) => name !== 'Claim job').map(({ name, parameters }) => ({ name, parameters }));
     expect(others(repair.nodes)).toEqual(others(workflow.nodes));
     expect(repair.nodes.filter((node) => node.credentials)).toEqual([]);
+  });
+});
+
+describe('n8n agent workflow', () => {
+  const { nodes } = readWorkflow('agent.json');
+  const repositories = [{ id: 'repository-id', name: 'repository', owner: 'owner', providerType: 'GITHUB' }];
+  const outputs = {
+    'List assigned repositories': repositories,
+    'Prepare task': [{ leaseId: job.leaseId }],
+    Settings: [{ repositories: ['owner/repository'] }],
+  };
+
+  it('sends a long task in parts that fit into one command', () => {
+    const task = { ...job, prompt: 'ä'.repeat(150_000) };
+
+    const items = runCode('Prepare task', { body: task, statusCode: 200 }, outputs, nodes).map(({ json }) => json);
+
+    expect(items.length).toBeGreaterThan(1);
+    expect(items.every(({ part, parts }) => (part as string).length <= 100_000 && parts === items.length)).toBe(true);
+    const encoded = items.map(({ part }) => part).join('');
+    expect(JSON.parse(Buffer.from(encoded, 'base64').toString())).toEqual(task);
+  });
+
+  it('refuses a task of a repository outside the allowlist', () => {
+    const response = { body: { ...job, repositoryId: 'other' }, statusCode: 200 };
+
+    expect(runCode('Prepare task', response, outputs, nodes)).toEqual([
+      {
+        json: expect.objectContaining({
+          allowed: false,
+          result: expect.objectContaining({ errorCode: 'NOT_ALLOWED' }),
+        }),
+      },
+    ]);
+  });
+
+  it('reports only the known fields of a finished task', () => {
+    const stdout = JSON.stringify({ log: 'secret', outcome: 'SUCCEEDED', plan: { body: 'Plan' } });
+
+    const [finished] = runCode('Read status', { code: 0, stdout }, outputs, nodes);
+
+    expect(JSON.parse(JSON.stringify(finished!.json))).toEqual({
+      result: { leaseId: job.leaseId, outcome: 'SUCCEEDED', plan: { body: 'Plan' } },
+      running: false,
+    });
+  });
+
+  it('cancels a refused task and tries again while ezRepo is not available', () => {
+    const read = (name: string, statusCode: number) =>
+      runCode(name, { statusCode }, outputs, nodes).map(({ json }) => json.cancelled);
+
+    expect([204, 409, 503].map((status) => read('Read lease', status))).toEqual([[false], [true], [false]]);
+    expect([204, 409, 400, 503].map((status) => read('Read answer', status))).toEqual([[], [true], [true], [false]]);
+  });
+
+  it('claims only plans and contains no credentials', () => {
+    const claim = nodes.find(({ name }) => name === 'Claim task')!;
+
+    expect(JSON.parse(claim.parameters.jsonBody!)).toEqual({ kinds: ['PLAN'] });
+    expect(nodes.filter((node) => node.credentials)).toEqual([]);
   });
 });

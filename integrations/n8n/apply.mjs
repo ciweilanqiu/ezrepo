@@ -10,6 +10,8 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
+import { ChangeError, stageChange } from './changes.mjs';
+
 const work = process.env.EZREPO_WORK ?? '/work';
 const files = join(work, 'files');
 const gitDirectory = join(work, 'git');
@@ -451,30 +453,16 @@ async function finishAiRepair() {
   if (errorCode === 'TIME_LIMIT') throw new JobError('TIME_LIMIT', 'The coding session was interrupted.');
   if (errorCode) throw new JobError('RULE_FAILED', 'The coding session failed.');
   if (changes.length > 200) throw new JobError('RULE_FAILED', 'The coding session changed too many files.');
-  changes.forEach(stageChange);
+  try {
+    for (const change of changes) stageChange((args, options) => gitInRepository(args, false, options), change);
+  } catch (error) {
+    if (error instanceof ChangeError) throw new JobError('RULE_FAILED', error.message);
+    throw error;
+  }
   if (gitInRepository(['diff', '--cached', '--name-only']) === '') return { outcome: 'NO_CHANGE' };
   // Pushing would create the branch again if it was deleted in the meantime.
   if ((await getExpectedPullRequest()).state !== 'open') throw new Error('The pull request is closed.');
   return pushRepair('repair the update with AI');
-}
-
-/** Stage one regular file from the coding session. Links, submodules, and protected files must stay unchanged. */
-function stageChange({ content, path }) {
-  const segments = path.split('/');
-  if (
-    path.startsWith('.github/') ||
-    segments.some((segment) => ['', '.', '..', '.git', '.gitmodules', '.opencode'].includes(segment.toLowerCase())) ||
-    /^opencode\.jsonc?$/i.test(basename(path))
-  )
-    throw new JobError('RULE_FAILED', `The coding session must not change ${path}.`);
-  const mode = /^(\d+) /.exec(gitInRepository(['ls-files', '--stage', '--', `:(literal)${path}`]))?.[1];
-  if (mode && !mode.startsWith('100')) throw new JobError('RULE_FAILED', `${path} is not a regular file.`);
-  if (content === null) return void gitInRepository(['update-index', '--force-remove', '--', path]);
-  // Applies the line endings of .gitattributes, but no filter, because the clone configures none.
-  const object = gitInRepository(['hash-object', '-w', '--stdin', `--path=${path}`], false, {
-    input: Buffer.from(content, 'base64'),
-  });
-  gitInRepository(['update-index', '--add', '--cacheinfo', `${mode ?? '100644'},${object.trim()},${path}`]);
 }
 
 /** Perform the requested phase. */

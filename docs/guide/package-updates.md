@@ -114,7 +114,7 @@ Turn off version updates of other tools such as Dependabot, or both create pull 
 
 ### Prepare the host
 
-1. Copy `apply.sh`, `apply.mjs`, and `repair.sh` to `/opt/ezrepo-runner` and make both `.sh` files executable.
+1. Copy `apply.sh`, `apply.mjs`, `changes.mjs`, and `repair.sh` to `/opt/ezrepo-runner` and make both `.sh` files executable.
 2. Create a fine-grained personal access token for the allowed repositories only. Renovate requires read and write access
    to **Commit statuses**, **Contents**, **Issues**, **Pull requests**, and **Workflows**. Add read-only access to
    **Actions** and **Dependabot alerts**. Use a separate account if possible, because its owner appears as the author.

@@ -1,0 +1,18 @@
+{
+  "owner/repository": {
+    "kinds": ["PLAN"],
+    "timeLimitMinutes": 120,
+    "allowedPaths": [],
+    "projects": [
+      {
+        "agent": "OPENCODE",
+        "key": "repository",
+        "directory": "repository",
+        "model": {
+          "providerID": "anthropic",
+          "id": "model"
+        }
+      }
+    ]
+  }
+}
