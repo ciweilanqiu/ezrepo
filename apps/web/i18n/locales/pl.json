@@ -423,7 +423,8 @@
       "mcp": "Dostęp MCP",
       "system": "System",
       "runners": "Runnery",
-      "apiTokens": "Tokeny API"
+      "apiTokens": "Tokeny API",
+      "prompts": "Prompty"
     },
     "username": "Nazwa użytkownika",
     "usernameConflict": "Ta nazwa użytkownika jest już używana.",
@@ -1574,7 +1575,8 @@
       "users": "użytkownicy i role",
       "webhook": "webhook",
       "workflowFilters": "filtry workflow",
-      "guides": "pomoc i przewodniki"
+      "guides": "pomoc i przewodniki",
+      "prompts": "prompty"
     }
   },
   "guides": {
@@ -1936,6 +1938,16 @@
           "title": "Kontynuuj konfigurację",
           "description": "Sprawdź, czego brakuje pierwszemu repozytorium, i uruchom przewodnik ponownie."
         }
+      },
+      "prompts": {
+        "kind": {
+          "title": "Wybierz zadanie",
+          "description": "Każdy rodzaj zadania ma własny prompt. Zmiana dotyczy nowych zadań we wszystkich repozytoriach bez własnego promptu."
+        },
+        "placeholders": {
+          "title": "Wstaw symbole zastępcze",
+          "description": "ezRepo zastępuje je danymi zatwierdzonego zgłoszenia. Podgląd pokazuje wynik na przykładzie."
+        }
       }
     },
     "help": {
@@ -1999,5 +2011,35 @@
       "addMembers": "Zarządzaj użytkownikami",
       "addNotifications": "Skonfiguruj powiadomienia"
     }
+  },
+  "prompts": {
+    "title": "Prompty dla agentów",
+    "globalDescription": "Te teksty dotyczą nowych zadań we wszystkich repozytoriach bez własnego promptu.",
+    "repositoryDescription": "Zmieniony tekst dotyczy tylko nowych zadań w tym repozytorium.",
+    "kind": "Zadanie",
+    "kinds": {
+      "PLAN": "Utwórz plan",
+      "IMPLEMENT": "Wdróż plan",
+      "REQUEST_CHANGES": "Poproś o zmiany"
+    },
+    "body": "Prompt",
+    "sources": {
+      "BUILT_IN": "Domyślny tekst ezRepo",
+      "GLOBAL": "Tekst dla wszystkich repozytoriów",
+      "REPOSITORY": "Własny tekst tego repozytorium"
+    },
+    "updated": "Zmienione przez {user}: {date}",
+    "insert": "Wstaw symbol zastępczy",
+    "unknown": "Nieznane symbole zastępcze: {names}",
+    "missing": "Tekst musi zawierać {names}.",
+    "preview": "Podgląd",
+    "previewTitle": "Podgląd z przykładowym zgłoszeniem",
+    "previewError": "Nie udało się utworzyć podglądu.",
+    "save": "Zapisz",
+    "saved": "Prompt został zapisany.",
+    "saveError": "Nie udało się zapisać promptu.",
+    "reset": "Przywróć",
+    "resetConfirm": "Usunąć zmieniony tekst? Znów będzie obowiązywać tekst odziedziczony.",
+    "cancel": "Anuluj"
   }
 }

@@ -423,7 +423,8 @@
       "mcp": "Accès MCP",
       "system": "Système",
       "runners": "Runners",
-      "apiTokens": "Jetons d’API"
+      "apiTokens": "Jetons d’API",
+      "prompts": "Prompts"
     },
     "username": "Nom d’utilisateur",
     "usernameConflict": "Ce nom d’utilisateur est déjà utilisé.",
@@ -1574,7 +1575,8 @@
       "users": "utilisateurs et rôles",
       "webhook": "webhook",
       "workflowFilters": "filtres de flux",
-      "guides": "l’aide et les guides"
+      "guides": "l’aide et les guides",
+      "prompts": "prompts"
     }
   },
   "guides": {
@@ -1936,6 +1938,16 @@
           "title": "Poursuivre la configuration",
           "description": "Voyez ce qui manque au premier dépôt et relancez le guide de configuration."
         }
+      },
+      "prompts": {
+        "kind": {
+          "title": "Choisir une tâche",
+          "description": "Chaque type de tâche a son propre prompt. Ta modification s’applique aux nouvelles tâches de tous les dépôts sans prompt propre."
+        },
+        "placeholders": {
+          "title": "Insérer des variables",
+          "description": "ezRepo les remplace par les données de l’issue approuvée. L’aperçu montre le résultat avec un exemple."
+        }
       }
     },
     "help": {
@@ -1999,5 +2011,35 @@
       "addMembers": "Gérer les utilisateurs",
       "addNotifications": "Configurer les notifications"
     }
+  },
+  "prompts": {
+    "title": "Prompts pour les agents",
+    "globalDescription": "Ces textes s’appliquent aux nouvelles tâches de tous les dépôts sans prompt propre.",
+    "repositoryDescription": "Un texte modifié s’applique uniquement aux nouvelles tâches de ce dépôt.",
+    "kind": "Tâche",
+    "kinds": {
+      "PLAN": "Créer un plan",
+      "IMPLEMENT": "Implémenter le plan",
+      "REQUEST_CHANGES": "Demander des modifications"
+    },
+    "body": "Prompt",
+    "sources": {
+      "BUILT_IN": "Texte par défaut d’ezRepo",
+      "GLOBAL": "Texte pour tous les dépôts",
+      "REPOSITORY": "Texte propre à ce dépôt"
+    },
+    "updated": "Modifié par {user} le {date}",
+    "insert": "Insérer une variable",
+    "unknown": "Variables inconnues : {names}",
+    "missing": "Le texte doit contenir {names}.",
+    "preview": "Aperçu",
+    "previewTitle": "Aperçu avec une issue d’exemple",
+    "previewError": "L’aperçu n’a pas pu être créé.",
+    "save": "Enregistrer",
+    "saved": "Le prompt a été enregistré.",
+    "saveError": "Le prompt n’a pas pu être enregistré.",
+    "reset": "Réinitialiser",
+    "resetConfirm": "Supprimer le texte modifié ? Le texte hérité s’appliquera de nouveau.",
+    "cancel": "Annuler"
   }
 }

@@ -45,6 +45,8 @@ export class PromptTemplateDto {
   @ApiProperty({ description: 'Scope that provides the text.', enum: sources }) source!: PromptSource;
   @ApiProperty({ description: 'Names that can be used between double braces.', isArray: true, type: String })
   placeholders!: string[];
+  @ApiProperty({ description: 'Placeholders that the text must contain.', isArray: true, type: String })
+  requiredPlaceholders!: string[];
   @ApiPropertyOptional({ description: 'Null for a built-in text.', format: 'date-time', nullable: true })
   updatedAt!: Date | null;
   @ApiPropertyOptional({ nullable: true, type: String }) updatedByUsername!: string | null;

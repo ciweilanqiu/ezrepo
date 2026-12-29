@@ -118,7 +118,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 - [x] T021 [US4] Add `apps/api/prisma/prompt-template.prisma` with a migration, and defaults, rendering, preview, and permissions in `apps/api/src/modules/prompt-templates/`. Follow `data-model.md` for `PromptTemplate.kind`, `PromptTemplate.scopeKey`, and `PromptTemplate.body`.
   - Depends on: T001. Requirements: FR-019, FR-020.
   - Acceptance: Tests cover the fallback from repository to global to built-in text, unknown placeholders, placeholders inside an issue, the markers for third-party text, and the permissions for both scopes.
-- [ ] T022 [P] [US4] Add the prompt editor with placeholders, preview, and reset in `apps/web/app/components/modules/prompts/`, for global prompts in `apps/web/app/pages/admin/settings/` and per repository in `apps/web/app/components/modules/repositories/details/`.
+- [x] T022 [P] [US4] Add the prompt editor with placeholders, preview, and reset in `apps/web/app/components/modules/prompts/`, for global prompts in `apps/web/app/pages/admin/settings/` and per repository in `apps/web/app/components/modules/repositories/details/`.
   - Depends on: T021. Requirements: FR-019.
   - Acceptance: Browser tests cover saving, an unknown placeholder, the preview, resetting an override, and a manager without access to global prompts.
 - [ ] T032 [US4] Add the agent selection with a matching label and help text for the project reference in `apps/api/prisma/repository.prisma`, `apps/api/src/modules/repositories/`, `apps/api/src/modules/runners/`, and `apps/web/app/components/modules/repositories/details/`. Follow `data-model.md` for `Repository.codingAgent` and `Repository.codingProjectKey`.

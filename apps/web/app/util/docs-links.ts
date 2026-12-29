@@ -20,6 +20,7 @@ export const docsLinks = {
   packageUpdates: 'guide/package-updates#prepare-the-repository',
   password: 'authentication#change-your-password',
   profile: 'guide/settings#profile',
+  prompts: 'guide/automation#prompts-for-agents',
   providerAccounts: 'guide/administration#provider-accounts',
   providerOauth: 'provider-oauth#register-oauth-applications',
   repository: 'guide/repositories-notifications#configure-repositories',

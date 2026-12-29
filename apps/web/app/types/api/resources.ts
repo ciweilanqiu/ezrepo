@@ -64,6 +64,24 @@ export const workItemStates = [
 
 export type WorkItemState = (typeof workItemStates)[number];
 
+/** Kinds of agent tasks, in the order of the workflow. */
+export const promptTemplateKinds = ['PLAN', 'IMPLEMENT', 'REQUEST_CHANGES'] as const;
+
+export type PromptTemplateKind = (typeof promptTemplateKinds)[number];
+
+/** Prompt of one kind of agent task, for all repositories or for one. */
+export interface PromptTemplate {
+  body: string;
+  /** Text that applies after a reset. */
+  inheritedBody: string;
+  kind: PromptTemplateKind;
+  placeholders: string[];
+  requiredPlaceholders: string[];
+  source: 'BUILT_IN' | 'GLOBAL' | 'REPOSITORY';
+  updatedAt: string | null;
+  updatedByUsername: string | null;
+}
+
 /** Label name for each status. An empty name disables the label. */
 export type StatusLabels = Record<WorkItemState, string>;
 

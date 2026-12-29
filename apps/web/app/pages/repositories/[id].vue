@@ -91,6 +91,7 @@
           <ModulesRepositoriesDetailsMembersCard data-guide="repository-members" :repository-id="repository.id" />
         </div>
       </section>
+      <ModulesPromptsCard v-if="canViewAlerts" :repository-id="repository.id" />
     </div>
   </LayoutPage>
 </template>

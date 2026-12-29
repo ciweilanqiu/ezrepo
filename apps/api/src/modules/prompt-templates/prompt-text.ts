@@ -24,7 +24,7 @@ export const promptPlaceholders: Record<PromptTemplateKind, readonly PromptPlace
 };
 
 /** Placeholders without which the agent would not know its task. An existing chat already contains the issue. */
-const requiredPlaceholders: Record<PromptTemplateKind, readonly PromptPlaceholder[]> = {
+export const requiredPlaceholders: Record<PromptTemplateKind, readonly PromptPlaceholder[]> = {
   IMPLEMENT: [],
   PLAN: ['issue.body'],
   REQUEST_CHANGES: ['feedback'],

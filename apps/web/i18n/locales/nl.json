@@ -423,7 +423,8 @@
       "mcp": "MCP-toegang",
       "system": "Systeem",
       "runners": "Runners",
-      "apiTokens": "API-tokens"
+      "apiTokens": "API-tokens",
+      "prompts": "Prompts"
     },
     "username": "Gebruikersnaam",
     "usernameConflict": "Deze gebruikersnaam is al in gebruik.",
@@ -1574,7 +1575,8 @@
       "users": "gebruikers en rollen",
       "webhook": "webhook",
       "workflowFilters": "workflowfilters",
-      "guides": "hulp en rondleidingen"
+      "guides": "hulp en rondleidingen",
+      "prompts": "prompts"
     }
   },
   "guides": {
@@ -1936,6 +1938,16 @@
           "title": "Installatie voortzetten",
           "description": "Zie wat er nog ontbreekt voor de eerste repository en start de rondleiding opnieuw."
         }
+      },
+      "prompts": {
+        "kind": {
+          "title": "Taak kiezen",
+          "description": "Elk soort taak heeft een eigen prompt. Je wijziging geldt voor nieuwe taken in alle repositories zonder eigen prompt."
+        },
+        "placeholders": {
+          "title": "Placeholders invoegen",
+          "description": "ezRepo vervangt ze door de gegevens van de goedgekeurde issue. Het voorbeeld toont het resultaat."
+        }
       }
     },
     "help": {
@@ -1999,5 +2011,35 @@
       "addMembers": "Gebruikers beheren",
       "addNotifications": "Meldingen instellen"
     }
+  },
+  "prompts": {
+    "title": "Prompts voor agents",
+    "globalDescription": "Deze teksten gelden voor nieuwe taken in alle repositories zonder eigen prompt.",
+    "repositoryDescription": "Een gewijzigde tekst geldt alleen voor nieuwe taken in deze repository.",
+    "kind": "Taak",
+    "kinds": {
+      "PLAN": "Plan maken",
+      "IMPLEMENT": "Plan uitvoeren",
+      "REQUEST_CHANGES": "Wijzigingen vragen"
+    },
+    "body": "Prompt",
+    "sources": {
+      "BUILT_IN": "Standaardtekst van ezRepo",
+      "GLOBAL": "Tekst voor alle repositories",
+      "REPOSITORY": "Eigen tekst van deze repository"
+    },
+    "updated": "Gewijzigd door {user} op {date}",
+    "insert": "Placeholder invoegen",
+    "unknown": "Onbekende placeholders: {names}",
+    "missing": "De tekst moet {names} bevatten.",
+    "preview": "Voorbeeld",
+    "previewTitle": "Voorbeeld met een voorbeeldissue",
+    "previewError": "Het voorbeeld kon niet worden gemaakt.",
+    "save": "Opslaan",
+    "saved": "De prompt is opgeslagen.",
+    "saveError": "De prompt kon niet worden opgeslagen.",
+    "reset": "Herstellen",
+    "resetConfirm": "Gewijzigde tekst verwijderen? Daarna geldt weer de overgenomen tekst.",
+    "cancel": "Annuleren"
   }
 }

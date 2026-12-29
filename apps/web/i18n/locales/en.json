@@ -423,7 +423,8 @@
       "mcp": "MCP access",
       "system": "System",
       "runners": "Runners",
-      "apiTokens": "API tokens"
+      "apiTokens": "API tokens",
+      "prompts": "Prompts"
     },
     "username": "Username",
     "usernameConflict": "This username is already in use.",
@@ -1574,7 +1575,8 @@
       "users": "users and roles",
       "webhook": "webhook",
       "workflowFilters": "workflow filters",
-      "guides": "help and guides"
+      "guides": "help and guides",
+      "prompts": "prompts"
     }
   },
   "guides": {
@@ -1936,6 +1938,16 @@
           "title": "Continue the setup",
           "description": "See what the first repository still needs, and start the setup guide again."
         }
+      },
+      "prompts": {
+        "kind": {
+          "title": "Choose a task",
+          "description": "Each kind of task has its own prompt. Your change applies to new tasks in all repositories without their own prompt."
+        },
+        "placeholders": {
+          "title": "Insert placeholders",
+          "description": "ezRepo replaces them with the data of the approved issue. The preview shows the result for an example."
+        }
       }
     },
     "help": {
@@ -1999,5 +2011,35 @@
       "addMembers": "Manage users",
       "addNotifications": "Set up notifications"
     }
+  },
+  "prompts": {
+    "title": "Prompts for agents",
+    "globalDescription": "These texts apply to new tasks in all repositories without their own prompt.",
+    "repositoryDescription": "A changed text applies only to new tasks in this repository.",
+    "kind": "Task",
+    "kinds": {
+      "PLAN": "Create a plan",
+      "IMPLEMENT": "Implement the plan",
+      "REQUEST_CHANGES": "Request changes"
+    },
+    "body": "Prompt",
+    "sources": {
+      "BUILT_IN": "Default text of ezRepo",
+      "GLOBAL": "Text for all repositories",
+      "REPOSITORY": "Own text of this repository"
+    },
+    "updated": "Changed by {user} on {date}",
+    "insert": "Insert a placeholder",
+    "unknown": "Unknown placeholders: {names}",
+    "missing": "The text must contain {names}.",
+    "preview": "Preview",
+    "previewTitle": "Preview with an example issue",
+    "previewError": "The preview could not be created.",
+    "save": "Save",
+    "saved": "The prompt was saved.",
+    "saveError": "The prompt could not be saved.",
+    "reset": "Reset",
+    "resetConfirm": "Remove your changed text? The inherited text applies again.",
+    "cancel": "Cancel"
   }
 }

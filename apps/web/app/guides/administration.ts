@@ -126,6 +126,19 @@ export const runnersGuide: GuideDefinition = {
   version: 1,
 };
 
+/** Guide for the prompts that apply to all repositories. */
+export const promptsGuide: GuideDefinition = {
+  description: 'prompts.globalDescription',
+  key: 'settings-prompts',
+  route: '/admin/settings/prompts',
+  steps: [
+    { docs: 'prompts', target: 'prompt-kind', text: 'prompts.kind' },
+    { target: 'prompt-placeholders', text: 'prompts.placeholders' },
+  ],
+  title: 'prompts.title',
+  version: 1,
+};
+
 /** Guide for the settings of the whole installation. */
 export const systemSettingsGuide: GuideDefinition = {
   description: 'settings.generalDescription',

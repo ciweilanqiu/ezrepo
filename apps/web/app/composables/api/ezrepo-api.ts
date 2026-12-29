@@ -28,6 +28,8 @@ import type {
   PackageUpdate,
   PackageUpdateOverview,
   PaginatedResource,
+  PromptTemplate,
+  PromptTemplateKind,
   ProviderAccount,
   ProviderAuthenticationOptions,
   ProviderOAuthAuthorization,
@@ -165,6 +167,16 @@ export function useEzRepoApi() {
       config: (): Promise<AxiosResponse<OidcConfig>> => api.get(apiEndpoints.auth.oidc.config),
       update: (input: UpdateOidcConfig): Promise<AxiosResponse<OidcConfig>> =>
         api.put(apiEndpoints.auth.oidc.config, input),
+    },
+    prompts: {
+      list: (repositoryId?: string): Promise<AxiosResponse<PromptTemplate[]>> =>
+        api.get(apiEndpoints.promptTemplates, { params: { repositoryId } }),
+      preview: (kind: PromptTemplateKind, body: string): Promise<AxiosResponse<{ prompt: string }>> =>
+        api.post(`${apiEndpoints.promptTemplates}/preview`, { body, kind }),
+      reset: (kind: PromptTemplateKind, repositoryId?: string): Promise<AxiosResponse<void>> =>
+        api.delete(`${apiEndpoints.promptTemplates}/${kind}`, { params: { repositoryId } }),
+      update: (kind: PromptTemplateKind, body: string, repositoryId?: string): Promise<AxiosResponse<void>> =>
+        api.put(`${apiEndpoints.promptTemplates}/${kind}`, { body }, { params: { repositoryId } }),
     },
     providerAccounts: {
       authorize: (input: StartProviderOAuth): Promise<AxiosResponse<ProviderOAuthAuthorization>> =>

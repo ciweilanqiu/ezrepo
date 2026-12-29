@@ -4,6 +4,7 @@ import {
   mcpGuide,
   notificationHistoryGuide,
   notificationsGuide,
+  promptsGuide,
   providersGuide,
   runnersGuide,
   settingsGuide,
@@ -49,6 +50,7 @@ export const pageGuides: readonly GuideDefinition[] = [
   apiTokensGuide,
   mcpGuide,
   authenticationGuide,
+  promptsGuide,
   runnersGuide,
   systemSettingsGuide,
 ];

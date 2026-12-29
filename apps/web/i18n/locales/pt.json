@@ -423,7 +423,8 @@
       "mcp": "Acesso MCP",
       "system": "Sistema",
       "runners": "Runners",
-      "apiTokens": "Tokens de API"
+      "apiTokens": "Tokens de API",
+      "prompts": "Prompts"
     },
     "username": "Nome de utilizador",
     "usernameConflict": "Este nome de utilizador já está a ser usado.",
@@ -1574,7 +1575,8 @@
       "users": "utilizadores e funções",
       "webhook": "webhook",
       "workflowFilters": "filtros de workflow",
-      "guides": "ajuda e guias"
+      "guides": "ajuda e guias",
+      "prompts": "prompts"
     }
   },
   "guides": {
@@ -1936,6 +1938,16 @@
           "title": "Continuar a configuração",
           "description": "Veja o que falta ao primeiro repositório e inicie novamente o guia de configuração."
         }
+      },
+      "prompts": {
+        "kind": {
+          "title": "Escolher uma tarefa",
+          "description": "Cada tipo de tarefa tem o seu próprio prompt. A alteração aplica-se às novas tarefas de todos os repositórios sem prompt próprio."
+        },
+        "placeholders": {
+          "title": "Inserir marcadores",
+          "description": "O ezRepo substitui-os pelos dados da issue aprovada. A pré-visualização mostra o resultado com um exemplo."
+        }
       }
     },
     "help": {
@@ -1999,5 +2011,35 @@
       "addMembers": "Gerir utilizadores",
       "addNotifications": "Configurar notificações"
     }
+  },
+  "prompts": {
+    "title": "Prompts para agentes",
+    "globalDescription": "Estes textos aplicam-se às novas tarefas de todos os repositórios sem prompt próprio.",
+    "repositoryDescription": "Um texto alterado aplica-se apenas às novas tarefas deste repositório.",
+    "kind": "Tarefa",
+    "kinds": {
+      "PLAN": "Criar um plano",
+      "IMPLEMENT": "Implementar o plano",
+      "REQUEST_CHANGES": "Pedir alterações"
+    },
+    "body": "Prompt",
+    "sources": {
+      "BUILT_IN": "Texto predefinido do ezRepo",
+      "GLOBAL": "Texto para todos os repositórios",
+      "REPOSITORY": "Texto próprio deste repositório"
+    },
+    "updated": "Alterado por {user} em {date}",
+    "insert": "Inserir um marcador",
+    "unknown": "Marcadores desconhecidos: {names}",
+    "missing": "O texto tem de conter {names}.",
+    "preview": "Pré-visualizar",
+    "previewTitle": "Pré-visualização com uma issue de exemplo",
+    "previewError": "Não foi possível criar a pré-visualização.",
+    "save": "Guardar",
+    "saved": "O prompt foi guardado.",
+    "saveError": "Não foi possível guardar o prompt.",
+    "reset": "Repor",
+    "resetConfirm": "Remover o texto alterado? O texto herdado volta a aplicar-se.",
+    "cancel": "Cancelar"
   }
 }

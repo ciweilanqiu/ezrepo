@@ -423,7 +423,8 @@
       "mcp": "MCP-Zugriff",
       "system": "System",
       "runners": "Runner",
-      "apiTokens": "API-Tokens"
+      "apiTokens": "API-Tokens",
+      "prompts": "Prompts"
     },
     "username": "Benutzername",
     "usernameConflict": "Dieser Benutzername wird bereits verwendet.",
@@ -1574,7 +1575,8 @@
       "users": "Benutzer und Rollen",
       "webhook": "Webhook",
       "workflowFilters": "Workflow-Filter",
-      "guides": "Hilfe und Guides"
+      "guides": "Hilfe und Guides",
+      "prompts": "Prompts"
     }
   },
   "guides": {
@@ -1936,6 +1938,16 @@
           "title": "Einrichtung fortsetzen",
           "description": "Hier siehst du, was für das erste Repository noch fehlt, und startest den Guide zur Einrichtung erneut."
         }
+      },
+      "prompts": {
+        "kind": {
+          "title": "Aufgabe wählen",
+          "description": "Jede Art von Aufgabe hat ihren eigenen Prompt. Deine Änderung gilt für neue Aufgaben in allen Repositories ohne eigenen Prompt."
+        },
+        "placeholders": {
+          "title": "Platzhalter einfügen",
+          "description": "ezRepo ersetzt sie durch die Daten des freigegebenen Issues. Die Vorschau zeigt das Ergebnis an einem Beispiel."
+        }
       }
     },
     "help": {
@@ -1999,5 +2011,35 @@
       "addMembers": "Benutzer verwalten",
       "addNotifications": "Benachrichtigungen einrichten"
     }
+  },
+  "prompts": {
+    "title": "Prompts für Agenten",
+    "globalDescription": "Diese Texte gelten für neue Aufgaben in allen Repositories ohne eigenen Prompt.",
+    "repositoryDescription": "Ein geänderter Text gilt nur für neue Aufgaben in diesem Repository.",
+    "kind": "Aufgabe",
+    "kinds": {
+      "PLAN": "Plan erstellen",
+      "IMPLEMENT": "Plan umsetzen",
+      "REQUEST_CHANGES": "Änderungen anfordern"
+    },
+    "body": "Prompt",
+    "sources": {
+      "BUILT_IN": "Standardtext von ezRepo",
+      "GLOBAL": "Text für alle Repositories",
+      "REPOSITORY": "Eigener Text dieses Repositories"
+    },
+    "updated": "Geändert von {user} am {date}",
+    "insert": "Platzhalter einfügen",
+    "unknown": "Unbekannte Platzhalter: {names}",
+    "missing": "Der Text muss {names} enthalten.",
+    "preview": "Vorschau",
+    "previewTitle": "Vorschau mit einem Beispiel-Issue",
+    "previewError": "Die Vorschau konnte nicht erstellt werden.",
+    "save": "Speichern",
+    "saved": "Der Prompt wurde gespeichert.",
+    "saveError": "Der Prompt konnte nicht gespeichert werden.",
+    "reset": "Zurücksetzen",
+    "resetConfirm": "Geänderten Text entfernen? Danach gilt wieder der übernommene Text.",
+    "cancel": "Abbrechen"
   }
 }

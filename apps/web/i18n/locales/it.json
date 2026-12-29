@@ -423,7 +423,8 @@
       "mcp": "Accesso MCP",
       "system": "Sistema",
       "runners": "Runner",
-      "apiTokens": "Token API"
+      "apiTokens": "Token API",
+      "prompts": "Prompt"
     },
     "username": "Nome utente",
     "usernameConflict": "Questo nome utente è già in uso.",
@@ -1574,7 +1575,8 @@
       "users": "utenti e ruoli",
       "webhook": "webhook",
       "workflowFilters": "filtri workflow",
-      "guides": "aiuto e guide"
+      "guides": "aiuto e guide",
+      "prompts": "prompt"
     }
   },
   "guides": {
@@ -1936,6 +1938,16 @@
           "title": "Continuare la configurazione",
           "description": "Vedi cosa manca al primo repository e riavvia la guida alla configurazione."
         }
+      },
+      "prompts": {
+        "kind": {
+          "title": "Scegli un’attività",
+          "description": "Ogni tipo di attività ha il proprio prompt. La modifica vale per le nuove attività di tutti i repository senza un prompt proprio."
+        },
+        "placeholders": {
+          "title": "Inserisci segnaposto",
+          "description": "ezRepo li sostituisce con i dati della issue approvata. L’anteprima mostra il risultato con un esempio."
+        }
       }
     },
     "help": {
@@ -1999,5 +2011,35 @@
       "addMembers": "Gestisci utenti",
       "addNotifications": "Configura le notifiche"
     }
+  },
+  "prompts": {
+    "title": "Prompt per gli agenti",
+    "globalDescription": "Questi testi valgono per le nuove attività di tutti i repository senza un prompt proprio.",
+    "repositoryDescription": "Un testo modificato vale solo per le nuove attività di questo repository.",
+    "kind": "Attività",
+    "kinds": {
+      "PLAN": "Crea un piano",
+      "IMPLEMENT": "Implementa il piano",
+      "REQUEST_CHANGES": "Richiedi modifiche"
+    },
+    "body": "Prompt",
+    "sources": {
+      "BUILT_IN": "Testo predefinito di ezRepo",
+      "GLOBAL": "Testo per tutti i repository",
+      "REPOSITORY": "Testo proprio di questo repository"
+    },
+    "updated": "Modificato da {user} il {date}",
+    "insert": "Inserisci un segnaposto",
+    "unknown": "Segnaposto sconosciuti: {names}",
+    "missing": "Il testo deve contenere {names}.",
+    "preview": "Anteprima",
+    "previewTitle": "Anteprima con una issue di esempio",
+    "previewError": "Impossibile creare l’anteprima.",
+    "save": "Salva",
+    "saved": "Il prompt è stato salvato.",
+    "saveError": "Impossibile salvare il prompt.",
+    "reset": "Ripristina",
+    "resetConfirm": "Rimuovere il testo modificato? Tornerà a valere il testo ereditato.",
+    "cancel": "Annulla"
   }
 }

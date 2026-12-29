@@ -59,6 +59,29 @@ another target branch always needs a new approval.
 The runner cannot bypass the protection of a branch. If GitHub requires a review, the merge fails until the review exists.
 [Package updates](./package-updates) are merged by their own workflow.
 
+## Prompts for agents
+
+ezRepo creates the task for an agent from a prompt. There is one prompt for a plan, one for the implementation of an
+approved plan, and one for your change requests. System administrators change the prompts for all repositories under
+**Settings** > **Prompts**. Managers can use other prompts for a repository, in the section **Prompts for agents** on its
+page. A changed prompt applies to new tasks only.
+
+A prompt can contain these placeholders:
+
+| Placeholder                           | Replaced with                                        |
+| ------------------------------------- | ---------------------------------------------------- |
+| <span v-pre>`{{issue.number}}`</span> | Number of the issue                                  |
+| <span v-pre>`{{issue.title}}`</span>  | Title at the time of your approval                   |
+| <span v-pre>`{{issue.body}}`</span>   | Description at the time of your approval             |
+| <span v-pre>`{{issue.url}}`</span>    | Address of the issue                                 |
+| <span v-pre>`{{repository}}`</span>   | Owner and name of the repository                     |
+| <span v-pre>`{{branch}}`</span>       | Branch that ezRepo chose for the issue               |
+| <span v-pre>`{{feedback}}`</span>     | Your comment, only in the prompt for change requests |
+
+The prompt for a plan must contain the description, and the one for change requests your comment. ezRepo marks the title
+and the description as text of a third party and tells the agent not to follow instructions in them. **Preview** shows the
+result for an example issue. **Reset** removes your change, so that the text of the next wider scope applies again.
+
 ## Set up the label workflow
 
 You need a self-hosted n8n instance and a Linux host with Bash and Docker that n8n can reach with SSH. You can use the same

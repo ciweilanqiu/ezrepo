@@ -73,6 +73,7 @@ describe('prompt templates integration', () => {
     expect(await findPlan('manager', query)).toMatchObject({
       body: 'Own {{issue.body}}',
       inheritedBody: 'Global {{issue.body}}',
+      requiredPlaceholders: ['issue.body'],
       source: 'REPOSITORY',
       updatedByUsername: 'manager',
     });

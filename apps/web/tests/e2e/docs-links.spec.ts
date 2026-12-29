@@ -11,6 +11,7 @@ const areasByPage: Record<string, Partial<Record<DocsArea, string>>> = {
   '/admin/settings/api-tokens': { apiTokens: 'API tokens' },
   '/admin/settings/authentication': { singleSignOn: 'single sign-on' },
   '/admin/settings/mcp': { mcpTokens: 'MCP access' },
+  '/admin/settings/prompts': { prompts: 'prompts' },
   '/admin/settings/runners': { runners: 'runners' },
   '/admin/settings/system': { statusLabels: 'status labels', systemSettings: 'system settings' },
   '/admin/users': { users: 'users and roles' },

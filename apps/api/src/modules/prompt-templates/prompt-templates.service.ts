@@ -8,7 +8,7 @@ import { type Prisma, PromptTemplateKind } from '../../generated/prisma/client.j
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import type { PromptTemplateDto } from './dto/prompt-template.dto.js';
-import { builtInPrompts, promptPlaceholders, renderPrompt, validatePrompt } from './prompt-text.js';
+import { builtInPrompts, promptPlaceholders, renderPrompt, requiredPlaceholders, validatePrompt } from './prompt-text.js';
 
 const globalScope = 'global';
 
@@ -73,6 +73,7 @@ export class PromptTemplatesService {
         inheritedBody: (repositoryId && global?.body) || builtInPrompts[kind],
         kind,
         placeholders: [...promptPlaceholders[kind]],
+        requiredPlaceholders: [...requiredPlaceholders[kind]],
         source: repository ? 'REPOSITORY' : global ? 'GLOBAL' : 'BUILT_IN',
         updatedAt: effective?.updatedAt ?? null,
         updatedByUsername: effective?.updatedByUser?.username ?? null,
