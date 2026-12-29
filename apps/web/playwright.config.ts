@@ -5,6 +5,9 @@ export default defineConfig({
   testDir: './tests/e2e',
   timeout: 30_000,
   retries: 0,
+  forbidOnly: Boolean(process.env.CI),
+  // Lets several machines share the tests of one file.
+  fullyParallel: true,
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://[::1]:3000',
     headless: true,

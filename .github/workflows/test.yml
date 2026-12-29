@@ -85,3 +85,48 @@ jobs:
       - name: Test web app
         if: hashFiles('apps/web/vitest.config.mts') != ''
         run: pnpm nx run web:test
+
+  browser-tests:
+    name: Browser tests (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.28.9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.13.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --dir apps/web exec playwright install --with-deps chromium
+
+      - name: Build web app
+        run: pnpm --dir apps/web build
+
+      # The tests answer all API requests themselves, so they need no API and no database.
+      - name: Run browser tests
+        env:
+          HOST: 127.0.0.1
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+          PORT: 3000
+        run: |
+          node apps/web/.output/server/index.mjs &
+          curl --fail --silent --show-error --output /dev/null --retry 15 --retry-connrefused --retry-delay 1 "$PLAYWRIGHT_BASE_URL"
+          pnpm --dir apps/web e2e --shard=${{ matrix.shard }}/4 --reporter=list,github
