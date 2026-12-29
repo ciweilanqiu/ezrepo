@@ -103,6 +103,8 @@ for (const [locale, label] of [
       const tabs = page.getByRole('tab');
       await expect(tabs).toHaveText([/128/, /27/, /1234/]);
       await expect(tabs.first()).toContainText(label);
+      // The replacement font is wider and is only visible until the font of the application is loaded.
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
       for (const tab of await tabs.all()) {
         await tab.click();
         await expect(tab).toHaveAttribute('aria-selected', 'true');
