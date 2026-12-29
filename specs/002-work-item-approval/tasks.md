@@ -130,7 +130,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 - [ ] T024 [P] [US4] Show plan, revisions, change requests, chat reference, and agent activation in `apps/web/app/components/modules/inbox/` and `apps/web/app/components/modules/repositories/details/`.
   - Depends on: T023. Requirements: FR-003, FR-005, FR-021.
   - Acceptance: Browser tests at 360 and 1440 pixels cover approving a plan, requesting changes with a comment, a failed task with retry, and unsafe Markdown in a plan.
-- [ ] T025 [US4] Add the isolated agent environment in `integrations/n8n/agent/`, with a Compose file, the network allowlist, and a check script.
+- [x] T025 [US4] Add the isolated agent environment in `integrations/n8n/agent/`, with a Compose file, the network allowlist, and a check script.
   - Depends on: T020. Requirements: FR-023.
   - Acceptance: The check script proves that ezRepo, n8n, other local hosts, and provider credentials are not reachable from the shell of the agent, and that a package registry is. It fails if one rule is missing.
 - [ ] T026 [US4] Add the agent workflow in `integrations/n8n/agent.json` and `integrations/n8n/agent.mjs`: worktree, session, time limit, checked result, branch, and comment on the issue. Share the checks with `integrations/n8n/ai-repair.mjs`.
