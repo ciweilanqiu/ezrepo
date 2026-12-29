@@ -1011,6 +1011,13 @@
     }
   },
   "repositoryDetails": {
+    "tabs": {
+      "overview": "Visão geral",
+      "general": "Geral",
+      "webhook": "Webhook",
+      "automation": "Atualizações e automação",
+      "members": "Membros"
+    },
     "activity": {
       "issues": "Issues",
       "pullRequests": "Pull requests",
