@@ -47,7 +47,7 @@ No common blocking tasks.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T003 Run all points of `specs/004-inbox-control-sizes/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/` with the Changesets CLI.
+- [x] T003 Run all points of `specs/004-inbox-control-sizes/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/` with the Changesets CLI.
   - Depends on: T001, T002. Requirements: All.
   - Acceptance: All inbox browser tests, the documentation screenshot test, lint, and type check pass. `changeset status` lists the change.
 
