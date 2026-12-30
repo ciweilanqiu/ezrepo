@@ -7,3 +7,4 @@ apps/*/dist
 **/*.tsbuildinfo
 .env
 *.log
+tests/environment/*.env

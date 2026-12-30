@@ -1,0 +1,17 @@
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	@webhooks {
+		method POST
+		path /api/webhooks/* /api/v1/webhooks/*
+	}
+	handle @webhooks {
+		reverse_proxy api:3001
+	}
+	handle {
+		respond 404
+	}
+}
