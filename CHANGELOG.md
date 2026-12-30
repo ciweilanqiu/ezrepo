@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.7.0
+
+### Minor Changes
+
+- c6349c5: Collapse the groups in the sidebar by default. Only the group of the current page is expanded, and a collapsed group shows the combined counter of its pages.
+
+### Patch Changes
+
+- e29fb0f: Show the reason why an approval is not possible yet as a warning in the inbox.
+- e29fb0f: Show the buttons and filter fields of the inbox in the default size on wide screens, and wrap the decision buttons when there is not enough space.
+- 1618cb4: Update the Query Kit tables to 4.3.4. The switches that show or hide table columns now have unique names for screen readers, and the fix for grouped tables comes from the released package instead of a local patch.
+- f7afaec: Remove the update banner. New versions of the web application now take effect without a prompt, and open pages keep unsaved input.
+- 44142e7: Describe which tokens ezRepo and the n8n workflows need, how one token covers all repositories, and where to enter each one.
+
 ## 1.6.0
 
 ### Minor Changes
