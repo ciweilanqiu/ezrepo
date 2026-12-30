@@ -479,6 +479,7 @@ test('documents and runs Command+K on macOS and slash after navigation', async (
   const palette = page.getByRole('dialog', { name: 'Search' });
   await expect(palette).toBeVisible();
   await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Workflow runs' }).click();
   await page.getByRole('link', { name: 'All runs', exact: true }).click();
   await page.getByRole('button', { name: 'Search', exact: true }).focus();
   await page.keyboard.press('/');

@@ -1,8 +1,9 @@
 import type { NavigationMenuItem } from '#ui/types';
-import { computed, toValue, type MaybeRefOrGetter } from 'vue';
+import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue';
 
 import { useAuthStore } from '~/store/auth';
 import { canOpenPage, hasAccess } from '~/util/access';
+import { combineBadges, type NavigationBadge } from '~/util/navigation-groups';
 
 /** Optional attention counters displayed only by the sidebar. */
 export interface NavigationAttentionCounts {
@@ -20,7 +21,15 @@ export interface NavigationSearchItem {
 
 interface AppNavigationItem extends NavigationSearchItem {
   active: boolean;
-  badge?: { color: 'error' | 'warning'; label: number; variant: 'soft' };
+  badge?: NavigationBadge;
+}
+
+/** Entry of the sidebar that contains subpages instead of leading to a page. */
+interface NavigationGroup {
+  children: AppNavigationItem[];
+  icon: string;
+  key: string;
+  label: string;
 }
 
 /** Retain a destination's visible label as its accessible name when the sidebar collapses to icons. */
@@ -181,48 +190,70 @@ export function useNavigationItems(attentionCounts: NavigationAttentionCounts = 
     ];
   });
 
+  const workflowRunGroup = computed<NavigationGroup>(() => ({
+    children: workflowRuns.value,
+    icon: 'i-lucide-list-tree',
+    key: 'workflow-runs',
+    label: t('layout.workflowRuns'),
+  }));
+  const alertGroup = computed<NavigationGroup>(() => ({
+    children: alerts.value,
+    icon: 'i-lucide-shield-alert',
+    key: 'alerts',
+    label: t('securityAlerts.title'),
+  }));
+  const notificationGroup = computed<NavigationGroup>(() => ({
+    children: notifications.value,
+    icon: 'i-lucide-bell',
+    key: 'notifications',
+    label: t('layout.notifications'),
+  }));
+
+  /** Keys of the expanded groups. Kept here so that a changed counter or layout does not reset them. */
+  const openGroups = ref<string[]>([]);
+  const activeGroup = computed(
+    () =>
+      [workflowRunGroup.value, alertGroup.value, notificationGroup.value].find(({ children }) =>
+        children.some(({ active }) => active),
+      )?.key,
+  );
+  // Reacts only to another group, so a group that the user collapsed stays collapsed between its own pages.
+  watch(
+    activeGroup,
+    (key) => {
+      if (key && !openGroups.value.includes(key)) openGroups.value = [...openGroups.value, key];
+    },
+    { immediate: true },
+  );
+
+  /** Build a group that shows the combined counter of its subpages while they are hidden. */
+  function toMenuGroup({ children, icon, key, label }: NavigationGroup): NavigationMenuItem {
+    return {
+      'aria-label': label,
+      active: children.some(({ active }) => active),
+      badge: openGroups.value.includes(key) ? undefined : combineBadges(children.map(({ badge }) => badge)),
+      children: children.map(toMenuItem),
+      icon,
+      label,
+      type: 'trigger',
+      value: key,
+    };
+  }
+
   const navigationItems = computed<NavigationMenuItem[]>(() => {
     const items: NavigationMenuItem[] = [
       { label: t('layout.overview'), type: 'label' },
       toMenuItem(dashboard.value),
       toMenuItem(inbox.value),
-      {
-        'aria-label': t('layout.workflowRuns'),
-        active: workflowRuns.value.some((item) => item.active),
-        children: workflowRuns.value.map(toMenuItem),
-        defaultOpen: true,
-        icon: 'i-lucide-list-tree',
-        label: t('layout.workflowRuns'),
-        type: 'trigger',
-      },
+      toMenuGroup(workflowRunGroup.value),
       toMenuItem(issues.value),
       toMenuItem(pullRequests.value),
       toMenuItem(packageUpdates.value),
-      ...(alerts.value.length > 0
-        ? [
-            {
-              'aria-label': t('securityAlerts.title'),
-              active: alerts.value.some((item) => item.active),
-              children: alerts.value.map(toMenuItem),
-              defaultOpen: true,
-              icon: 'i-lucide-shield-alert',
-              label: t('securityAlerts.title'),
-              type: 'trigger' as const,
-            },
-          ]
-        : []),
+      ...(alerts.value.length > 0 ? [toMenuGroup(alertGroup.value)] : []),
       { label: t('layout.operations'), type: 'label' },
       toMenuItem(repositories.value),
       toMenuItem(jobs.value),
-      {
-        'aria-label': t('layout.notifications'),
-        active: notifications.value.some((item) => item.active),
-        children: notifications.value.map(toMenuItem),
-        defaultOpen: true,
-        icon: 'i-lucide-bell',
-        label: t('layout.notifications'),
-        type: 'trigger',
-      },
+      toMenuGroup(notificationGroup.value),
     ];
 
     if (administration.value.length > 0) {
@@ -246,5 +277,5 @@ export function useNavigationItems(attentionCounts: NavigationAttentionCounts = 
     ...administration.value,
   ]);
 
-  return { navigationItems, navigationSearchItems };
+  return { navigationItems, navigationSearchItems, openGroups };
 }

@@ -31,8 +31,10 @@
         :aria-label="t('layout.primaryNavigation')"
         :collapsed="collapsed"
         :items="navigationItems"
+        :model-value="openGroups"
         popover
         tooltip
+        @update:model-value="updateOpenGroups"
       />
     </template>
 
@@ -59,11 +61,16 @@ const needsAttentionApi = useModuleApi('workflow-runs/needs-attention');
 const awaitingApprovalCount = ref<number | null>(null);
 const needsAttentionCount = ref<number | null>(null);
 const { refresh: refreshWorkItemSummary, summary: workItemSummary } = useWorkItemSummary();
-const { navigationItems } = useNavigationItems({
+const { navigationItems, openGroups } = useNavigationItems({
   awaitingApproval: awaitingApprovalCount,
   needsAttention: needsAttentionCount,
   needsDecision: () => workItemSummary.value?.needsDecision ?? null,
 });
+
+/** Remember the expanded groups. The menu also reports the open popover, which is a single value and not a group. */
+function updateOpenGroups(value: string | string[] | undefined): void {
+  if (Array.isArray(value)) openGroups.value = value;
+}
 
 /** Load permission-scoped attention counters without blocking the application shell. */
 async function loadAttentionCounts(): Promise<void> {
