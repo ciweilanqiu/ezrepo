@@ -1,0 +1,70 @@
+# Test environment. It extends compose.yml of the repository and adds n8n and a public address for webhooks.
+#
+# setup.sh selects both files in .env, so "docker compose" works without further options. All ports listen on the
+# loopback interface only. Paths are relative to the root of the repository.
+services:
+  # The images are built from the checkout, so every branch can be tested.
+  migrate:
+    image: ezrepo-api:test
+    build: &api-build
+      context: .
+      dockerfile: apps/api/Dockerfile
+
+  api:
+    image: ezrepo-api:test
+    build: *api-build
+
+  web:
+    image: ezrepo-web:test
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+
+  n8n:
+    image: n8nio/n8n:${N8N_VERSION:-3.7.6}
+    restart: unless-stopped
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      # The default address needs IPv6.
+      N8N_LISTEN_ADDRESS: 0.0.0.0
+      # n8n is opened with HTTP on the loopback interface.
+      N8N_SECURE_COOKIE: 'false'
+    extra_hosts:
+      # The runner is reached with SSH on the host.
+      - host.docker.internal:host-gateway
+    ports:
+      - 127.0.0.1:5678:5678
+    volumes:
+      - n8n:/home/node/.n8n
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:5678/healthz]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  # The only service that the tunnel can reach. It forwards webhooks and refuses everything else.
+  webhooks:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    networks: [default, tunnel]
+    volumes:
+      - ./tests/environment/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on: [api]
+
+  # Start it with: docker compose --profile tunnel up --detach
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: [tunnel, --no-autoupdate, run]
+    # TUNNEL_TOKEN of the tunnel.
+    env_file: tests/environment/tunnel.env
+    networks: [tunnel]
+    depends_on: [webhooks]
+
+networks:
+  tunnel:
+
+volumes:
+  n8n:
