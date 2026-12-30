@@ -39,7 +39,7 @@ No common blocking tasks.
 
 **Independent Test**: [Quickstart](./quickstart.md), points 1 to 4 for the list.
 
-- [ ] T002 [US2] Pass `compact` from `apps/web/app/pages/inbox/[[id]].vue` to `apps/web/app/components/modules/inbox/list/panel.vue` and `apps/web/app/components/modules/inbox/list/filters.vue`, use the default size for both filter fields and the four buttons unless it is set, extend `apps/web/tests/e2e/inbox.spec.ts`, and record `docs/public/screenshots/inbox.png` again.
+- [x] T002 [US2] Pass `compact` from `apps/web/app/pages/inbox/[[id]].vue` to `apps/web/app/components/modules/inbox/list/panel.vue` and `apps/web/app/components/modules/inbox/list/filters.vue`, use the default size for both filter fields and the four buttons unless it is set, extend `apps/web/tests/e2e/inbox.spec.ts`, and record `docs/public/screenshots/inbox.png` again.
   - Depends on: T001, because the screenshot shows both changes. Requirements: FR-002, FR-003, FR-005, FR-006.
   - Acceptance: At 1440 pixels, both fields and all four buttons are as high as the refresh button. At 360 pixels, they are as high as before. Changing the width across 1024 pixels keeps the filters and the selection. The page has no horizontal overflow at 360, 768, 1024, and 1440 pixels in English and German. The new screenshot differs from the old one only in the inbox controls.
 

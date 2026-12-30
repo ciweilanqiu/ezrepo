@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 
 import { createItem, mockInbox } from './inbox.fixture';
 
@@ -135,3 +135,79 @@ for (const [locale, label] of [
       });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     });
+
+for (const [locale, names] of [
+  [
+    'en',
+    {
+      clearFilters: 'Clear filters',
+      clearSelection: 'Clear selection',
+      loadMore: 'Load more',
+      refresh: 'Refresh',
+      reject: 'Reject',
+      repository: 'Repository',
+      select: 'Select Export orders as CSV',
+      type: 'Type',
+    },
+  ],
+  [
+    'de',
+    {
+      clearFilters: 'Filter zurücksetzen',
+      clearSelection: 'Auswahl aufheben',
+      loadMore: 'Mehr laden',
+      refresh: 'Aktualisieren',
+      reject: 'Ablehnen',
+      repository: 'Repository',
+      select: 'Export orders as CSV auswählen',
+      type: 'Typ',
+    },
+  ],
+] as const)
+  test(`uses larger list controls only on narrow screens in ${locale}`, async ({ baseURL, page }, testInfo) => {
+    await page.context().addCookies([{ name: 'ezrepo-locale', url: baseURL!, value: locale }]);
+    await mockInbox(page, createItems());
+    // Another page of entries is available.
+    await page.route(/\/api\/v1\/work-items\?/, (route) => {
+      if (!route.request().url().includes('kind=ISSUE')) return route.fallback();
+      const items = createItems().filter(({ kind, state }) => kind === 'ISSUE' && state === 'NEW');
+      const meta = { hasNextPage: true, hasPrevPage: false, itemCount: 200, page: 1, pageCount: 2, perPage: 100 };
+      return route.fulfill({ json: { items, meta } });
+    });
+    await page.goto('/inbox?kind=ISSUE');
+    const filters = page.locator('[data-guide="inbox-filters"]');
+    const list = page.locator('[data-inbox-list]');
+    const selection = page.getByRole('status').filter({ hasText: /^1 / }).locator('xpath=..');
+    await page.getByRole('checkbox', { name: names.select }).click();
+
+    /** The wide layout uses the default size, like the refresh button. The narrow layout uses larger controls. */
+    const checkHeights = async (controls: Locator[], width: number) => {
+      const refresh = (await page.getByRole('button', { exact: true, name: names.refresh }).boundingBox())!;
+      for (const control of controls)
+        await expect
+          .poll(async () => (await control.boundingBox())!.height, `${control} at ${width} pixels`)
+          .toBe(width < 1024 ? 36 : refresh.height);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    };
+    // The selection and the filters stay while the layout changes.
+    for (const width of [1440, 1024, 768, 360]) {
+      await page.setViewportSize({ height: 780, width });
+      await checkHeights(
+        [
+          filters.getByRole('combobox', { name: names.type }),
+          filters.getByRole('combobox', { name: names.repository }),
+          selection.getByRole('button', { name: names.clearSelection }),
+          selection.getByRole('button', { name: names.reject }),
+          list.getByRole('button', { name: names.loadMore }),
+        ],
+        width,
+      );
+      await page.screenshot({ path: testInfo.outputPath(`inbox-controls-${locale}-${width}.png`) });
+    }
+
+    await page.goto('/inbox?kind=PULL_REQUEST&repository=repository-2');
+    for (const width of [360, 1440]) {
+      await page.setViewportSize({ height: 780, width });
+      await checkHeights([list.getByRole('button', { name: names.clearFilters })], width);
+    }
+  });
