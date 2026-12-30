@@ -33,7 +33,7 @@ No common blocking tasks.
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
-- [ ] T002 Run all points of `specs/005-inbox-approval-warning/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/` with the Changesets CLI.
+- [x] T002 Run all points of `specs/005-inbox-approval-warning/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/` with the Changesets CLI.
   - Depends on: T001. Requirements: All.
   - Acceptance: The browser tests, lint, and type check pass. `changeset status` lists the change.
 
