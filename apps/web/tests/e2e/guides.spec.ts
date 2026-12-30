@@ -109,6 +109,10 @@ async function playToEnd(page: Page, guide: GuideDefinition): Promise<string[]> 
 test('every entry of the navigation and the settings has a guide', async ({ page }) => {
   await mockWorkspace(page, { role: 'SYSTEM_ADMIN' });
   await page.goto('/admin/settings');
+  // The navigation renders the subpages of a group only while the group is expanded.
+  const navigation = page.getByRole('navigation', { name: 'Primary navigation' });
+  for (const name of ['Workflow runs', 'Alerts', 'Notifications'])
+    await navigation.getByRole('button', { name }).click();
   const links = page.locator('[data-guide="navigation"] a[href^="/"], [data-guide="settings-tabs"] a[href^="/"]');
   await expect(links.filter({ hasText: 'Runners' })).toBeVisible();
   const paths = await links.evaluateAll((elements) => elements.map((element) => element.getAttribute('href')!));

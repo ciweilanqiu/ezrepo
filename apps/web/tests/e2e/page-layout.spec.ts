@@ -225,15 +225,67 @@ test('refreshes and hides attention badges after navigation', async ({ page }) =
 
   await page.goto('/');
   const navigation = page.getByRole('navigation', { name: 'Primary navigation' });
+  const workflowRunGroup = navigation.getByRole('button', { name: 'Workflow runs' });
+  await expect(workflowRunGroup).toHaveAccessibleName('Workflow runs 5');
+  await expect(workflowRunGroup.locator('[data-slot="linkTrailingBadge"]')).toHaveText('5');
+  await workflowRunGroup.click();
+  await expect(workflowRunGroup).toHaveAccessibleName('Workflow runs');
+  await expect(workflowRunGroup.locator('[data-slot="linkTrailingBadge"]')).toHaveCount(0);
   const workflowRuns = navigation.getByRole('region', { name: 'Workflow runs' });
   await expect(workflowRuns.getByRole('link', { name: 'Awaiting approval' })).toContainText('2');
   await expect(workflowRuns.getByRole('link', { name: 'Needs attention' })).toContainText('3');
 
   awaitingApprovalCount = 0;
   needsAttentionCount = 0;
+  await navigation.getByRole('button', { name: 'Notifications' }).click();
   await navigation.getByRole('link', { name: 'Channels' }).click();
   await expect(page).toHaveURL(/\/notifications$/);
+  await expect(workflowRuns.getByRole('link', { name: 'Needs attention' })).toBeVisible();
   await expect(workflowRuns.locator('[data-slot="linkTrailingBadge"]')).toHaveCount(0);
+  await workflowRunGroup.click();
+  await expect(workflowRunGroup).toHaveAccessibleName('Workflow runs');
+  await expect(workflowRunGroup.locator('[data-slot="linkTrailingBadge"]')).toHaveCount(0);
+});
+
+test('expands only the navigation group of the current page', async ({ page }, testInfo) => {
+  await mockApplication(page);
+  await page.goto('/');
+  const navigation = page.getByRole('navigation', { name: 'Primary navigation' });
+  const workflowRuns = navigation.getByRole('button', { name: 'Workflow runs' });
+  const alerts = navigation.getByRole('button', { name: 'Alerts' });
+  const notifications = navigation.getByRole('button', { name: 'Notifications' });
+  for (const group of [workflowRuns, alerts, notifications]) {
+    await expect(group).toHaveAttribute('aria-expanded', 'false');
+  }
+  await page.screenshot({ path: testInfo.outputPath('navigation-groups-collapsed.png') });
+
+  await page.goto('/workflow-runs');
+  await expect(workflowRuns).toHaveAttribute('aria-expanded', 'true');
+  await expect(alerts).toHaveAttribute('aria-expanded', 'false');
+  await expect(notifications).toHaveAttribute('aria-expanded', 'false');
+  await page.screenshot({ path: testInfo.outputPath('navigation-groups-active.png') });
+
+  await notifications.focus();
+  await page.keyboard.press('Enter');
+  await expect(notifications).toHaveAttribute('aria-expanded', 'true');
+  await workflowRuns.click();
+  await expect(workflowRuns).toHaveAttribute('aria-expanded', 'false');
+  await page.mouse.move(900, 500);
+  const inactiveColor = await alerts.evaluate((element) => getComputedStyle(element).color);
+  await expect(workflowRuns).not.toHaveCSS('color', inactiveColor);
+  await page.screenshot({ path: testInfo.outputPath('navigation-groups-active-collapsed.png') });
+
+  // Neither another page nor the sidebar with icons changes what the user expanded.
+  await navigation.getByRole('link', { name: 'Repositories' }).click();
+  await expect(page).toHaveURL(/\/repositories$/);
+  await expect(notifications).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await workflowRuns.hover();
+  await expect(page.getByRole('link', { name: 'Awaiting approval' })).toBeVisible();
+  await page.mouse.move(900, 500);
+  await page.getByRole('button', { name: 'Expand sidebar' }).click();
+  await expect(notifications).toHaveAttribute('aria-expanded', 'true');
+  await expect(workflowRuns).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('queues workflow retrieval from the repository details dialog', async ({ page }) => {
