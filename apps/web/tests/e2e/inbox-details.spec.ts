@@ -24,6 +24,40 @@ test.describe('wide screens', () => {
     await page.screenshot({ path: testInfo.outputPath('inbox-details-1440.png') });
   });
 
+  for (const locale of ['en', 'de'])
+    for (const width of [1024, 1440])
+      test(`use the default size for all actions in ${locale} at ${width} pixels`, async ({
+        baseURL,
+        page,
+      }, testInfo) => {
+        await page.setViewportSize({ height: 900, width });
+        await page.context().addCookies([{ name: 'ezrepo-locale', url: baseURL!, value: locale }]);
+        await mockInbox(page, [
+          createItem('item-42', { decisions: ['APPROVE_PLAN', 'REQUEST_CHANGES', 'REJECT'], state: 'PLANNED' }),
+        ]);
+        await page.goto('/inbox/item-42');
+        const details = page.locator('[data-inbox-details]');
+        const provider = details.getByRole('link', {
+          name: locale === 'de' ? 'Beim Anbieter öffnen' : 'Open in provider',
+        });
+        const row = provider.locator('xpath=..');
+        await expect(row.getByRole('button')).toHaveCount(3);
+        // The refresh button of the page has the default size.
+        const refresh = page.getByRole('button', { name: locale === 'de' ? 'Aktualisieren' : 'Refresh' });
+        const { height } = (await refresh.boundingBox())!;
+        for (const control of [...(await row.getByRole('button').all()), provider])
+          expect((await control.boundingBox())!.height).toBe(height);
+        const rowBox = (await row.boundingBox())!;
+        const providerBox = (await provider.boundingBox())!;
+        expect(providerBox.x + providerBox.width).toBeCloseTo(rowBox.x + rowBox.width, 0);
+        for (const button of await row.getByRole('button').all()) {
+          const box = (await button.boundingBox())!;
+          expect(box.x + box.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        await page.screenshot({ path: testInfo.outputPath(`inbox-actions-${locale}-${width}.png`) });
+      });
+
   test('open the next entry after an approval and undo it', async ({ page }) => {
     await mockInbox(page, createItems());
     await page.goto('/inbox/item-42');
@@ -160,6 +194,10 @@ for (const width of [360, 768]) {
         const button = details.getByRole('button', { name });
         await expect(button).toBeInViewport({ ratio: 1 });
         expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+      for (const name of ['Inbox', 'Open in provider']) {
+        const box = (await details.getByRole('link', { exact: true, name }).boundingBox())!;
+        expect(Math.min(box.height, box.width)).toBeGreaterThanOrEqual(44);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await page.screenshot({ path: testInfo.outputPath(`inbox-details-${width}.png`) });

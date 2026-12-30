@@ -1,16 +1,15 @@
 <template>
-  <div v-if="decisions.length > 0" class="flex gap-2" :class="{ 'flex-wrap': compact }">
+  <div v-if="decisions.length > 0" class="flex flex-wrap gap-2">
     <UButton
       v-for="kind in ordered"
       :key="kind"
-      class="min-h-11 justify-center px-4"
-      size="lg"
-      :class="getWidth(kind)"
+      :class="compact ? ['min-h-11 justify-center px-4', getWidth(kind)] : undefined"
       :color="presentation[kind].color"
       :disabled="deciding !== null && deciding !== kind"
       :icon="presentation[kind].icon"
       :label="$t(`inbox.actions.${kind === 'APPROVE' && effect ? `APPROVE_AND_${effect}` : kind}`)"
       :loading="deciding === kind"
+      :size="compact ? 'lg' : undefined"
       :variant="presentation[kind].variant"
       @click="emit('decide', kind)"
     />
@@ -23,7 +22,7 @@ import type { ButtonProps } from '#ui/types';
 import type { WorkItemDecisionKind } from '~/types/api/resources';
 
 const props = defineProps<{
-  /** Fills the action bar of a phone, with the primary action on the right. */
+  /** Fills the action bar of a phone with large touch targets and the primary action on the right. */
   compact?: boolean;
   deciding: WorkItemDecisionKind | null;
   decisions: WorkItemDecisionKind[];
@@ -55,9 +54,8 @@ const ordered = computed(() => {
   return props.compact ? decisions.reverse() : decisions;
 });
 
-/** Three actions need two rows on a phone, with the primary action in its own row. */
+/** Share the width of a phone. Three actions need two rows on a phone, with the primary action in its own row. */
 function getWidth(kind: WorkItemDecisionKind): string | undefined {
-  if (!props.compact) return undefined;
   if (props.decisions.length < 3) return kind === ordered.value.at(-1) ? 'flex-1' : undefined;
   return kind === ordered.value.at(-1) ? 'basis-full' : 'flex-1';
 }

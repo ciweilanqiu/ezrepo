@@ -47,10 +47,9 @@
             />
             <UButton
               v-if="subject"
-              class="ml-auto min-h-11"
+              class="ml-auto"
               color="neutral"
               rel="noreferrer"
-              size="lg"
               target="_blank"
               trailing-icon="i-lucide-external-link"
               variant="outline"

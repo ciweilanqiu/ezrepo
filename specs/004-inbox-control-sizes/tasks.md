@@ -27,7 +27,7 @@ No common blocking tasks.
 
 **Independent Test**: [Quickstart](./quickstart.md), points 1 to 4 for the action row.
 
-- [ ] T001 [US1] Use the default size for the decision buttons in `apps/web/app/components/modules/inbox/decision/actions.vue` and for **Open in provider** in the action row of `apps/web/app/components/modules/inbox/details/panel.vue` unless the layout is compact, and adapt `apps/web/tests/e2e/inbox-plan.spec.ts` and `apps/web/tests/e2e/inbox-details.spec.ts`.
+- [x] T001 [US1] Use the default size for the decision buttons in `apps/web/app/components/modules/inbox/decision/actions.vue` and for **Open in provider** in the action row of `apps/web/app/components/modules/inbox/details/panel.vue` unless the layout is compact, and adapt `apps/web/tests/e2e/inbox-plan.spec.ts` and `apps/web/tests/e2e/inbox-details.spec.ts`.
   - Depends on: None. Requirements: FR-001, FR-004, FR-006.
   - Acceptance: At 1440 pixels, all buttons of the row are as high as the refresh button of the page, and **Open in provider** ends at the right edge of the content. At 360 and 768 pixels, the decision buttons and both buttons of the top bar are at least 44 pixels high. An entry with three decisions has no horizontal overflow in German at 1024 pixels. The tests for the loading and disabled states pass unchanged.
 
