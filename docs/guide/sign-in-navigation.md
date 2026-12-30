@@ -30,8 +30,11 @@ The sidebar has three groups:
 | **Operations**     | Repositories, jobs, and notifications                                                                                    |
 | **Administration** | Provider accounts, users, and settings, for system administrators                                                        |
 
-Numbers in the sidebar count entries that wait for you, such as failed workflows or open decisions. **Collapse sidebar**
-reduces the sidebar to icons.
+**Workflow runs**, **Alerts**, and **Notifications** contain several pages. Select one of them to show or hide its pages.
+When you open ezRepo, only the entry that contains the current page is expanded.
+
+Numbers in the sidebar count entries that wait for you, such as failed workflows or open decisions. A collapsed
+entry shows the sum of its pages. **Collapse sidebar** reduces the sidebar to icons.
 
 The search at the top opens every page and finds repositories, issues, pull requests, and workflow runs. See
 [Search and actions](./tables-search#search-and-actions).
