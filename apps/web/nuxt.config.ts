@@ -108,7 +108,8 @@ export default defineNuxtConfig({
   },
   pwa: {
     client: {
-      registerPlugin: true,
+      // The bundled client reloads open pages after an update; `app/plugins/service-worker.client.ts` does not.
+      registerPlugin: false,
     },
     manifest: {
       background_color: '#020617',
@@ -128,13 +129,13 @@ export default defineNuxtConfig({
       start_url: '/',
       theme_color: '#0891b2',
     },
-    registerType: 'prompt',
     workbox: {
       cleanupOutdatedCaches: true,
       globPatterns: ['**/*.{css,ico,js,png,svg,woff2}'],
       importScripts: ['/notification-sw.js'],
       navigateFallback: null,
       runtimeCaching: [],
+      skipWaiting: true,
     },
   },
 });
