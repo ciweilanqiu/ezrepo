@@ -76,6 +76,10 @@ test('groups issues by state, repository, author, and provider', async ({ page }
   await groupBy(page, 'Author');
   await expect(group(page, 'Without author', 4)).toBeVisible();
   await expect(group(page, 'taylor', 8)).toBeVisible();
+  await group(page, 'taylor', 8).click();
+  await expect(page.getByRole('link', { name: /^Entry \d+$/ })).toHaveCount(8);
+  // The rows leave the grouping column blank instead of repeating the raw value.
+  await expect(page.getByRole('row').getByText('author-1', { exact: true })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Group by', exact: true }).click();
   await page.getByRole('button', { name: 'Clear grouping' }).click();
