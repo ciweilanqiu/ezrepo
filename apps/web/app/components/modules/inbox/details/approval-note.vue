@@ -9,8 +9,8 @@
   />
   <UAlert
     v-if="blocker"
-    color="neutral"
-    icon="i-lucide-info"
+    color="warning"
+    icon="i-lucide-triangle-alert"
     variant="subtle"
     :description="$t(`inbox.blockers.${blocker}`)"
     :title="$t('inbox.details.approvalUnavailable')"

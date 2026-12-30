@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: [Quickstart](./quickstart.md).
 
-- [ ] T001 [US1] Use the warning color and `i-lucide-triangle-alert` for the blocked approval in `apps/web/app/components/modules/inbox/details/approval-note.vue`, and extend `apps/web/tests/e2e/inbox-details.spec.ts`.
+- [x] T001 [US1] Use the warning color and `i-lucide-triangle-alert` for the blocked approval in `apps/web/app/components/modules/inbox/details/approval-note.vue`, and extend `apps/web/tests/e2e/inbox-details.spec.ts`.
   - Depends on: `004-inbox-control-sizes` is complete, because both change the same test file. Requirements: FR-001, FR-002, FR-003, FR-004.
   - Acceptance: Tests cover `DRAFT`, `NO_CHECKS`, and `NO_PROJECT` with their texts and the same color as the warning about changed content. An entry that failed and is blocked shows two alerts with different colors. An entry that can be approved shows no warning. Screenshots in light and dark mode are checked.
 

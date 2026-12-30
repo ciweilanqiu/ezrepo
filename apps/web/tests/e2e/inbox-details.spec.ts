@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { createItem, mockInbox } from './inbox.fixture';
 
@@ -125,20 +125,60 @@ test.describe('wide screens', () => {
     await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
   });
 
-  for (const [approvalBlocker, reason] of [
-    ['DRAFT', 'The pull request is a draft.'],
-    ['NO_CHECKS', 'No checks are known for this commit yet.'],
+  /** Read the text color of the alert with this title and the theme color with this name. */
+  async function readColors(page: Page, title: string, color: 'error' | 'warning'): Promise<[string, string]> {
+    const text = await page.getByText(title, { exact: true }).evaluate((element) => getComputedStyle(element).color);
+    const theme = await page.evaluate((name) => {
+      const probe = document.body.appendChild(document.createElement('span'));
+      probe.style.color = `var(--ui-${name})`;
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    }, color);
+    return [text, theme];
+  }
+
+  for (const [approvalBlocker, kind, reason] of [
+    ['DRAFT', 'PULL_REQUEST', 'The pull request is a draft.'],
+    ['NO_CHECKS', 'PULL_REQUEST', 'No checks are known for this commit yet.'],
+    ['NO_PROJECT', 'ISSUE', 'No project of a coding agent is set for this repository.'],
   ] as const)
-    test(`explain why an approval is not possible: ${approvalBlocker}`, async ({ page }) => {
-      const overrides = { approvalBlocker, decisions: ['REJECT'], mergesAfterApproval: true };
-      await mockInbox(page, [createItem('item-41', { kind: 'PULL_REQUEST', ...overrides })]);
+    test(`warn why an approval is not possible: ${approvalBlocker}`, async ({ page }, testInfo) => {
+      await mockInbox(page, [createItem('item-41', { approvalBlocker, decisions: ['REJECT'], kind })]);
       await page.goto('/inbox/item-41');
       const details = page.locator('[data-inbox-details]');
-      await expect(details.getByText('Approval is not possible yet')).toBeVisible();
-      await expect(details.getByText(reason)).toBeVisible();
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate((colorMode) => window.localStorage.setItem('nuxt-color-mode', colorMode), theme);
+        await page.reload();
+        await expect(details.getByText(reason)).toBeVisible();
+        const [text, warning] = await readColors(page, 'Approval is not possible yet', 'warning');
+        expect(text).toBe(warning);
+        await page.screenshot({ path: testInfo.outputPath(`blocked-${approvalBlocker}-${theme}.png`) });
+      }
       await expect(details.getByRole('button', { name: 'Reject' })).toBeVisible();
       await expect(details.getByRole('button', { name: /Approve/ })).toHaveCount(0);
     });
+
+  test('distinguish a failed step from a blocked approval', async ({ page }, testInfo) => {
+    const overrides = { approvalBlocker: 'NO_CHECKS', state: 'FAILED', stateReason: 'CONFLICT' };
+    await mockInbox(page, [
+      createItem('item-41', { decisions: ['REJECT'], kind: 'PULL_REQUEST', ...overrides }),
+      createItem('item-42'),
+    ]);
+    await page.goto('/inbox/item-41');
+    const details = page.locator('[data-inbox-details]');
+    await expect(details.getByText('Approval is not possible yet')).toBeVisible();
+    const [failed, error] = await readColors(page, 'The pull request was not merged', 'error');
+    const [blocked, warning] = await readColors(page, 'Approval is not possible yet', 'warning');
+    expect(failed).toBe(error);
+    expect(blocked).toBe(warning);
+    expect(blocked).not.toBe(failed);
+    await page.screenshot({ path: testInfo.outputPath('failed-and-blocked.png') });
+
+    await page.goto('/inbox/item-42');
+    await expect(details.getByRole('button', { name: 'Approve' })).toBeVisible();
+    await expect(details.getByText('Approval is not possible yet')).toHaveCount(0);
+  });
 
   test('show viewers no actions and link package updates', async ({ page }) => {
     await mockInbox(
