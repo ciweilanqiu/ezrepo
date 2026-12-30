@@ -27,3 +27,4 @@ apps/api/src/generated/
 
 # Secrets of the runner
 integrations/n8n/**/*.env
+tests/environment/*.env
