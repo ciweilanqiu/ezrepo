@@ -66,7 +66,9 @@ for (const width of [360, 1440]) {
       for (const name of ['Approve plan', 'Request changes', 'Reject']) {
         const button = details.getByRole('button', { exact: true, name });
         await expect(button).toBeInViewport({ ratio: 1 });
-        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        const { height } = (await button.boundingBox())!;
+        if (width < 1024) expect(height).toBeGreaterThanOrEqual(44);
+        else expect(height).toBe((await page.getByRole('button', { name: 'Refresh' }).boundingBox())!.height);
       }
       await page.screenshot({ path: testInfo.outputPath(`plan-${width}.png`) });
 

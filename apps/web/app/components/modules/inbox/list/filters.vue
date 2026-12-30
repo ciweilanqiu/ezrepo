@@ -24,17 +24,17 @@
     </UTabs>
     <div class="grid grid-cols-2 gap-2 p-3" data-guide="inbox-filters">
       <USelect
-        size="lg"
         :aria-label="$t('inbox.filters.type')"
         :items="kinds"
         :model-value="filters.kind ?? all"
+        :size="compact ? 'lg' : undefined"
         @update:model-value="emit('change', { kind: $event === all ? undefined : ($event as WorkItemKind) })"
       />
       <USelect
-        size="lg"
         :aria-label="$t('workItems.repository')"
         :items="[{ label: $t('inbox.filters.allRepositories'), value: all }, ...repositories]"
         :model-value="filters.repositoryId ?? all"
+        :size="compact ? 'lg' : undefined"
         @update:model-value="emit('change', { repositoryId: $event === all ? undefined : $event })"
       />
     </div>
@@ -47,7 +47,12 @@ import type { WorkItemKind, WorkItemQuery, WorkItemSummary, WorkItemView } from 
 import { workItemViews } from '~/util/inbox-filters';
 import { loadWorkflowRunRepositoryFilterOptions } from '~/utils/workflow-run-filtering';
 
-const props = defineProps<{ filters: WorkItemQuery; summary: WorkItemSummary | null }>();
+const props = defineProps<{
+  /** Uses larger controls for touch. */
+  compact: boolean;
+  filters: WorkItemQuery;
+  summary: WorkItemSummary | null;
+}>();
 const emit = defineEmits<{ change: [changes: Partial<WorkItemQuery>] }>();
 
 /** Selects do not support empty values. */

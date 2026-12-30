@@ -1,24 +1,29 @@
 <template>
   <div class="flex min-h-0 flex-col">
-    <ModulesInboxListFilters :filters="filters" :summary="summary" @change="emit('change', $event)" />
+    <ModulesInboxListFilters
+      :compact="compact"
+      :filters="filters"
+      :summary="summary"
+      @change="emit('change', $event)"
+    />
 
     <div v-if="selectedIds.size > 0" class="flex shrink-0 items-center gap-2 border-b border-default p-3">
       <span class="mr-auto text-sm" role="status">{{ $t('inbox.selected', { count: selectedIds.size }) }}</span>
       <UButton
         color="neutral"
-        size="lg"
         variant="ghost"
         :disabled="rejecting"
         :label="$t('inbox.clearSelection')"
+        :size="size"
         @click="selectedIds = new Set()"
       />
       <UButton
         color="error"
         icon="i-lucide-x"
-        size="lg"
         variant="soft"
         :label="$t('inbox.actions.REJECT')"
         :loading="rejecting"
+        :size="size"
         @click="rejectSelected"
       />
     </div>
@@ -34,9 +39,9 @@
           v-if="filtered"
           class="mt-3"
           color="neutral"
-          size="lg"
           variant="soft"
           :label="$t('inbox.clearFilters')"
+          :size="size"
           @click="emit('change', { kind: undefined, repositoryId: undefined })"
         />
       </div>
@@ -53,10 +58,10 @@
         <UButton
           block
           color="neutral"
-          size="lg"
           variant="soft"
           :label="$t('inbox.loadMore')"
           :loading="loading"
+          :size="size"
           @click="emit('loadMore')"
         />
       </div>
@@ -71,6 +76,8 @@ import type { WorkItem, WorkItemQuery, WorkItemSummary } from '~/types/api/resou
 const props = defineProps<{
   activeId: string | null;
   canLoadMore: boolean;
+  /** Uses larger controls for touch. */
+  compact: boolean;
   filters: WorkItemQuery;
   items: WorkItem[];
   loadError: boolean;
@@ -86,6 +93,7 @@ const emit = defineEmits<{
   refresh: [];
 }>();
 
+const size = computed(() => (props.compact ? 'lg' : undefined));
 const { t } = useI18n();
 const toast = useToast();
 const api = useEzRepoApi();

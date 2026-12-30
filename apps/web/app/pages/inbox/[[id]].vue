@@ -23,6 +23,7 @@
         :active-id="selectedId"
         :can-load-more="canLoadMore"
         :class="[wide ? 'w-96 shrink-0 border-r border-default' : 'w-full', { hidden: !wide && routeId }]"
+        :compact="!wide"
         :filters="filters"
         :items="items"
         :load-error="loadError"
